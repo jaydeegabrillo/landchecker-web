@@ -1,8 +1,8 @@
-import { focusRing } from './styles'
+import { cardClass, pillSolid } from './styles'
 
 export function Loading({ label }: { label: string }) {
   return (
-    <p role="status" className="py-12 text-center text-gray-600">
+    <p role="status" className="py-16 text-center text-muted">
       {label}
     </p>
   )
@@ -18,14 +18,10 @@ export function ErrorMessage({
   return (
     <div
       role="alert"
-      className="mx-auto my-8 max-w-md rounded-xl bg-white p-6 text-center shadow-sm"
+      className={`${cardClass} mx-auto my-8 max-w-md p-8 text-center`}
     >
-      <p className="mb-4">{message}</p>
-      <button
-        type="button"
-        onClick={onRetry}
-        className={`h-10 cursor-pointer rounded-md bg-brand px-5 font-semibold text-ink hover:brightness-95 ${focusRing}`}
-      >
+      <p className="mb-5 text-lg">{message}</p>
+      <button type="button" onClick={onRetry} className={pillSolid}>
         Try again
       </button>
     </div>

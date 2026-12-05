@@ -99,7 +99,10 @@ describe('routes', () => {
   it('/ shows the explore page', () => {
     renderAt('/')
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Explore properties' }),
+      screen.getByRole('heading', {
+        level: 1,
+        name: 'Find your next place, for sale or for rent',
+      }),
     ).toBeInTheDocument()
   })
   it('/watchlist shows the watchlist page', () => {

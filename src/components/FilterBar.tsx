@@ -1,11 +1,10 @@
 import type { FormEvent } from 'react'
 import type { Filters, ListingType, PropertyType, Sort } from '../api'
 import { listingTypeLabel, propertyTypeLabel } from '../lib/labels'
-import { focusRing } from './styles'
+import { inputClass, pillSolid } from './styles'
 
-const field = 'flex flex-col gap-1 text-sm font-medium'
-const control =
-  'h-10 rounded-md border border-gray-500 bg-white px-2 text-base font-normal focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink'
+const field = 'flex min-w-0 flex-col gap-1.5 text-[13px] font-medium text-muted'
+const control = inputClass
 
 const sortLabel: Record<Sort, string> = {
   newest: 'Newest',
@@ -21,7 +20,7 @@ function toNumber(text: string): number | undefined {
 
 /**
  * The explore filters. Selects apply on change; the price range applies on
- * submit (Enter or Apply). The price inputs reset only when the applied
+ * submit (Enter or Search). The price inputs reset only when the applied
  * price in the URL changes, so a typed value survives a select change and
  * focus stays where it was.
  */
@@ -29,12 +28,10 @@ function FilterBar({
   filters,
   sort,
   onChange,
-  onClear,
 }: {
   filters: Filters
   sort: Sort
   onChange: (filters: Filters, sort: Sort) => void
-  onClear: () => void
 }) {
   function set<K extends keyof Filters>(key: K, value: Filters[K]) {
     const next = { ...filters }
@@ -60,7 +57,7 @@ function FilterBar({
     <form
       onSubmit={applyPrices}
       aria-label="Filters"
-      className="grid grid-cols-2 gap-3 rounded-xl bg-white p-4 shadow-sm ring-1 ring-black/5 sm:grid-cols-3 lg:grid-cols-[repeat(6,minmax(0,1fr))_auto] lg:items-end"
+      className="grid grid-cols-2 gap-3 rounded-[20px] border border-line bg-white p-[18px] shadow-[0_14px_40px_rgba(42,38,38,0.06)] sm:grid-cols-3 lg:grid-cols-[repeat(6,minmax(0,1fr))_auto] lg:items-end"
     >
       <label className={field}>
         Listing type
@@ -158,21 +155,12 @@ function FilterBar({
           ))}
         </select>
       </label>
-      <div className="col-span-2 flex items-center gap-3 sm:col-span-3 lg:col-span-1">
-        <button
-          type="submit"
-          className={`h-10 cursor-pointer rounded-md bg-brand px-4 font-semibold text-ink hover:brightness-95 ${focusRing}`}
-        >
-          Apply
-        </button>
-        <button
-          type="button"
-          onClick={onClear}
-          className={`h-10 cursor-pointer rounded-md px-2 text-sm font-medium whitespace-nowrap text-brand-text underline underline-offset-2 hover:no-underline ${focusRing}`}
-        >
-          Clear filters
-        </button>
-      </div>
+      <button
+        type="submit"
+        className={`${pillSolid} col-span-2 sm:col-span-3 lg:col-span-1`}
+      >
+        Search
+      </button>
     </form>
   )
 }

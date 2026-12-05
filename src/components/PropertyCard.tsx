@@ -11,10 +11,14 @@ import WatchlistToggle from './WatchlistToggle'
 function PropertyCard({
   property,
   from,
+  headingLevel = 2,
 }: {
   property: Property
   from?: string
+  /** 3 when the cards sit under a section heading. */
+  headingLevel?: 2 | 3
 }) {
+  const Heading = headingLevel === 3 ? 'h3' : 'h2'
   const { shown, change } = useLiveProperty(property)
   const rooms = roomsText(shown.rooms)
   return (
@@ -33,7 +37,7 @@ function PropertyCard({
         </div>
       </div>
       <div className="flex flex-1 flex-col px-[22px] pt-5 pb-[22px]">
-        <h2 className="text-[19px] leading-snug font-semibold">
+        <Heading className="text-[19px] leading-snug font-semibold">
           <Link
             to={`/properties/${shown.id}`}
             state={from !== undefined ? { from } : undefined}
@@ -41,7 +45,7 @@ function PropertyCard({
           >
             {shown.title}
           </Link>
-        </h2>
+        </Heading>
         <p className="mt-1.5 text-sm text-muted">
           {shown.address.suburb}, {shown.address.state}
         </p>

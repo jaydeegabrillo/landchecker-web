@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import {
+  PAGE_SIZE,
   listProperties,
   type Filters,
   type PageResult,
@@ -8,10 +9,11 @@ import {
   type Sort,
 } from '../api'
 import FilterBar from '../components/FilterBar'
+import Hero from '../components/Hero'
 import { ErrorMessage, Loading } from '../components/LoadState'
 import Pagination from '../components/Pagination'
 import PropertyCard from '../components/PropertyCard'
-import { focusRing } from '../components/styles'
+import { pillOutline, pillSolid } from '../components/styles'
 import { buildExploreSearch, parseExploreParams } from '../explore/searchParams'
 
 type Load =
@@ -19,8 +21,22 @@ type Load =
   | { status: 'ready'; key: string; result: PageResult<Property> }
   | { status: 'error'; key: string }
 
-function countText(n: number) {
-  return n === 1 ? '1 property' : `${n} properties`
+/** "Showing 1–9 of 30" for the page of results on screen. */
+function countText(result: PageResult<Property>) {
+  const first = (result.page - 1) * PAGE_SIZE + 1
+  const last = first + result.items.length - 1
+  return `Showing ${first}–${last} of ${result.totalCount}`
+}
+
+/** The section heading: featured, one listing type, or a search. */
+function sectionHeading(filters: Filters): string {
+  const keys = Object.keys(filters)
+  if (keys.length === 0) return 'Featured properties'
+  if (keys.length === 1 && filters.listing_type === 'sale')
+    return 'Properties for sale'
+  if (keys.length === 1 && filters.listing_type === 'rent')
+    return 'Properties for rent'
+  return 'Search results'
 }
 
 function ExplorePage() {
@@ -69,19 +85,47 @@ function ExplorePage() {
     navigate('/')
   }
 
-  return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8">
-      <h1 className="mb-6 text-3xl font-bold">Explore properties</h1>
-      <FilterBar
-        filters={filters}
-        sort={sort}
-        onChange={(f, s) => go(f, s)}
-        onClear={clear}
-      />
+  const filtered = Object.keys(filters).length > 0 || sort !== 'newest'
 
-      <section aria-label="Results" className="mt-6">
+  return (
+    <>
+      <Hero />
+      <div className="relative mx-auto -mt-8 w-full max-w-7xl px-4 sm:px-8">
+        <FilterBar
+          filters={filters}
+          sort={sort}
+          onChange={(f, s) => go(f, s)}
+        />
+      </div>
+
+      <section
+        aria-labelledby="results-heading"
+        className="mx-auto w-full max-w-7xl px-4 pt-14 pb-20 sm:px-8 sm:pt-16"
+      >
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <h2
+              id="results-heading"
+              className="text-3xl font-bold tracking-tight sm:text-[38px]"
+            >
+              {sectionHeading(filters)}
+            </h2>
+            <p className="mt-2 min-h-7 text-[17px] text-muted">
+              {!invalidRange &&
+                current.status === 'ready' &&
+                current.result.totalCount > 0 &&
+                countText(current.result)}
+            </p>
+          </div>
+          {filtered && (
+            <button type="button" onClick={clear} className={pillOutline}>
+              Clear filters
+            </button>
+          )}
+        </div>
+
         {invalidRange ? (
-          <p className="py-12 text-center text-gray-700">
+          <p className="rounded-[20px] border border-line bg-tint px-6 py-12 text-center text-ink">
             Min price must be less than max price.
           </p>
         ) : current.status === 'loading' ? (
@@ -92,26 +136,22 @@ function ExplorePage() {
             onRetry={() => setAttempt((n) => n + 1)}
           />
         ) : current.result.totalCount === 0 ? (
-          <div className="py-12 text-center">
-            <p className="mb-4 text-gray-700">
-              No properties match your filters.
-            </p>
-            <button
-              type="button"
-              onClick={clear}
-              className={`h-10 cursor-pointer rounded-md bg-brand px-5 font-semibold text-ink hover:brightness-95 ${focusRing}`}
-            >
+          <div className="rounded-[20px] border border-line bg-tint px-6 py-14 text-center">
+            <p className="mb-5 text-lg">No properties match your filters.</p>
+            <button type="button" onClick={clear} className={pillSolid}>
               Clear filters
             </button>
           </div>
         ) : (
           <>
-            <p className="mb-4 text-sm text-gray-700">
-              {countText(current.result.totalCount)}
-            </p>
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-[26px] sm:grid-cols-2 lg:grid-cols-3">
               {current.result.items.map((p) => (
-                <PropertyCard key={p.id} property={p} from={`/${search}`} />
+                <PropertyCard
+                  key={p.id}
+                  property={p}
+                  from={`/${search}`}
+                  headingLevel={3}
+                />
               ))}
             </div>
             <Pagination
@@ -122,7 +162,7 @@ function ExplorePage() {
           </>
         )}
       </section>
-    </div>
+    </>
   )
 }
 

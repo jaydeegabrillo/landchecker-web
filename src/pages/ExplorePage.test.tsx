@@ -4,7 +4,7 @@ import { pushFakeUpdate } from '../api/fakeApi'
 import { renderAt } from '../test/renderApp'
 
 async function cards() {
-  await screen.findByText(/\d+ propert(y|ies)$/)
+  await screen.findByText(/^Showing \d+–\d+ of \d+$/)
   return screen.queryAllByRole('article')
 }
 
@@ -17,12 +17,75 @@ function location() {
   return screen.getByTestId('location').textContent
 }
 
+const HERO = 'Find your next place, for sale or for rent'
+
+describe('Explore hero', () => {
+  it('shows the headline and links to sale and rent listings', async () => {
+    renderAt('/')
+    expect(
+      screen.getByRole('heading', { level: 1, name: HERO }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'Properties for sale' }),
+    ).toHaveAttribute('href', '/?listing_type=sale')
+    expect(
+      screen.getByRole('link', { name: 'Properties for rent' }),
+    ).toHaveAttribute('href', '/?listing_type=rent')
+    await cards()
+  })
+
+  it('shows listing counts once loaded', async () => {
+    renderAt('/')
+    const counts = screen.getByRole('list', { name: 'Listing counts' })
+    expect(await within(counts).findByText('30')).toBeInTheDocument()
+    expect(within(counts).getByText('listings')).toBeInTheDocument()
+    expect(await within(counts).findByText('14')).toBeInTheDocument()
+    expect(within(counts).getByText('for sale')).toBeInTheDocument()
+    expect(await within(counts).findByText('16')).toBeInTheDocument()
+    expect(within(counts).getByText('for rent')).toBeInTheDocument()
+  })
+})
+
+describe('Explore section heading', () => {
+  it.each([
+    ['/', 'Featured properties'],
+    ['/?sort=price_asc', 'Featured properties'],
+    ['/?listing_type=sale', 'Properties for sale'],
+    ['/?listing_type=rent&page=2', 'Properties for rent'],
+    ['/?rooms=3', 'Search results'],
+    ['/?listing_type=sale&rooms=3', 'Search results'],
+  ])('%s is headed "%s"', async (path, heading) => {
+    renderAt(path)
+    expect(
+      screen.getByRole('heading', { level: 2, name: heading }),
+    ).toBeInTheDocument()
+    await cards()
+  })
+
+  it('offers a Clear filters pill by the heading when filters are set', async () => {
+    renderAt('/?rooms=3')
+    await cards()
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
+    expect(await screen.findByText('Showing 1–9 of 30')).toBeInTheDocument()
+    expect(location()).toBe('/')
+    expect(
+      screen.queryByRole('button', { name: 'Clear filters' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('heads cards one level below the section heading', async () => {
+    renderAt('/')
+    const [first] = await cards()
+    expect(within(first).getByRole('heading', { level: 3 })).toBeInTheDocument()
+  })
+})
+
 describe('ExplorePage', () => {
   it('loads and shows the first 9 of 30 properties', async () => {
     renderAt('/')
     expect(screen.getByRole('status')).toHaveTextContent('Loading properties…')
     expect(await cards()).toHaveLength(9)
-    expect(screen.getByText('30 properties')).toBeInTheDocument()
+    expect(screen.getByText('Showing 1–9 of 30')).toBeInTheDocument()
   })
 
   it('shows the details on a card, with the discount and original price', async () => {
@@ -61,7 +124,7 @@ describe('ExplorePage', () => {
     renderAt('/?listing_type=rent&page=2')
     const all = await cards()
     expect(all).toHaveLength(7)
-    expect(screen.getByText('16 properties')).toBeInTheDocument()
+    expect(screen.getByText('Showing 10–16 of 16')).toBeInTheDocument()
     for (const c of all)
       expect(within(c).getByText('For rent')).toBeInTheDocument()
   })
@@ -75,7 +138,7 @@ describe('ExplorePage', () => {
     fireEvent.change(screen.getByLabelText('Max price'), {
       target: { value: '2200000' },
     })
-    fireEvent.click(screen.getByRole('button', { name: 'Apply' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }))
     const all = await cards()
     // The terrace's price is $2,350,000 but its discount price is $2,190,000.
     expect(
@@ -105,7 +168,7 @@ describe('ExplorePage', () => {
     fireEvent.change(screen.getByLabelText('Sort by'), {
       target: { value: 'price_asc' },
     })
-    await screen.findByText('30 properties')
+    await screen.findByText('Showing 1–9 of 30')
     const prices = (await cards()).map(priceOf)
     expect(prices).toEqual([...prices].sort((a, b) => a - b))
     expect(location()).toBe('/?sort=price_asc')
@@ -150,7 +213,7 @@ describe('ExplorePage', () => {
       name: 'Clear filters',
     })
     fireEvent.click(clearButtons[clearButtons.length - 1])
-    expect(await screen.findByText('30 properties')).toBeInTheDocument()
+    expect(await screen.findByText('Showing 1–9 of 30')).toBeInTheDocument()
     expect(location()).toBe('/')
   })
 
@@ -177,7 +240,10 @@ describe('ExplorePage', () => {
     const watchlistLink = screen.getByRole('link', { name: /^Watchlist/ })
     expect(within(watchlistLink).getByText('1')).toBeInTheDocument()
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Explore properties' }),
+      screen.getByRole('heading', {
+        level: 1,
+        name: 'Find your next place, for sale or for rent',
+      }),
     ).toBeInTheDocument()
     expect(location()).toBe('/')
   })

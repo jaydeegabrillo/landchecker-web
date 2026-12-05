@@ -24,7 +24,7 @@ describe('PropertyCard', () => {
     expect(
       c.getByText(/^(Available|Under offer|Sold|Leased)$/),
     ).toBeInTheDocument()
-    expect(c.getByRole('heading', { level: 2 })).toBeInTheDocument()
+    expect(c.getByRole('heading', { level: 3 })).toBeInTheDocument()
     expect(c.getByRole('link')).toHaveAttribute(
       'href',
       expect.stringMatching(/^\/properties\/\d+$/),
