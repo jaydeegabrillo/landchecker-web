@@ -1,77 +1,76 @@
-import { fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import App from './App'
-import { apiUrl } from './config'
+import { addToWatchlist } from './api'
+import { renderAt } from './test/renderApp'
 
-function renderAt(path: string) {
-  return render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>,
-  )
-}
-
-describe('routes', () => {
-  it('/ shows the home page with the API address and a Log in link', () => {
-    renderAt('/')
-    expect(
-      screen.getByRole('heading', { name: 'Landchecker' }),
-    ).toBeInTheDocument()
-    expect(screen.getByText(apiUrl)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Log in' })).toHaveAttribute(
-      'href',
-      '/login',
-    )
-  })
-  it('/login shows the login form with the logo linking home', () => {
-    renderAt('/login')
-    expect(screen.getByRole('heading', { name: 'Log in' })).toBeInTheDocument()
-    expect(screen.getByLabelText('Email')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Landchecker' })).toHaveAttribute(
-      'href',
-      '/',
-    )
-  })
-  it('/login/ with a trailing slash also shows the login form', () => {
-    renderAt('/login/')
-    expect(screen.getByLabelText('Email')).toBeInTheDocument()
-  })
-  it.each(['/nope', '/login/extra', '/a/b/c'])(
-    '%s shows Page not found with a link home',
-    (path) => {
+describe('shared header', () => {
+  it.each(['/', '/watchlist', '/login', '/register', '/nope'])(
+    '%s has the header navigation',
+    async (path) => {
       renderAt(path)
+      const nav = screen.getByRole('navigation', { name: 'Main' })
       expect(
-        screen.getByRole('heading', { name: 'Page not found' }),
-      ).toBeInTheDocument()
-      expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute(
+        within(nav).getByRole('link', { name: 'Explore' }),
+      ).toHaveAttribute('href', '/')
+      expect(
+        within(nav).getByRole('link', { name: /^Watchlist/ }),
+      ).toHaveAttribute('href', '/watchlist')
+      expect(within(nav).getByRole('link', { name: 'Log in' })).toHaveAttribute(
+        'href',
+        '/login',
+      )
+      expect(screen.getByRole('link', { name: 'Landchecker' })).toHaveAttribute(
         'href',
         '/',
       )
     },
   )
-})
-
-describe('navigation', () => {
-  it('Log in on the home page opens the login form, and the logo goes back', () => {
+  it('shows how many properties are saved', async () => {
+    await addToWatchlist(3)
     renderAt('/')
-    fireEvent.click(screen.getByRole('link', { name: 'Log in' }))
-    expect(screen.getByLabelText('Email')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('link', { name: 'Landchecker' }))
-    expect(
-      screen.getByRole('heading', { name: 'Landchecker' }),
-    ).toBeInTheDocument()
-  })
-  it('Home on the not-found page opens the home page', () => {
-    renderAt('/nope')
-    fireEvent.click(screen.getByRole('link', { name: 'Home' }))
-    expect(
-      screen.getByRole('heading', { name: 'Landchecker' }),
-    ).toBeInTheDocument()
+    const link = screen.getByRole('link', { name: /^Watchlist/ })
+    expect(await within(link).findByText('1')).toBeInTheDocument()
   })
 })
 
-describe('App', () => {
+describe('routes', () => {
+  it('/ shows the explore page', () => {
+    renderAt('/')
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Explore properties' }),
+    ).toBeInTheDocument()
+  })
+  it('/watchlist shows the watchlist page', () => {
+    renderAt('/watchlist')
+    expect(
+      screen.getByRole('heading', { level: 1, name: /^Watchlist/ }),
+    ).toBeInTheDocument()
+  })
+  it('/register shows the register page', () => {
+    renderAt('/register')
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Create an account' }),
+    ).toBeInTheDocument()
+  })
+  it('/login shows the login form', () => {
+    renderAt('/login')
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Log in' }),
+    ).toBeInTheDocument()
+    expect(screen.getByLabelText('Email')).toBeInTheDocument()
+  })
+  it.each(['/nope', '/login/extra', '/a/b/c'])(
+    '%s shows Page not found with a way back',
+    (path) => {
+      renderAt(path)
+      expect(
+        screen.getByRole('heading', { name: 'Page not found' }),
+      ).toBeInTheDocument()
+      expect(
+        screen.getByRole('link', { name: 'Back to Explore' }),
+      ).toHaveAttribute('href', '/')
+    },
+  )
   it('makes no network request when it renders', () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch')
     renderAt('/')

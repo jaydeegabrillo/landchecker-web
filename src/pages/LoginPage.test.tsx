@@ -1,14 +1,9 @@
-import { fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import LoginPage from './LoginPage'
+import { renderAt } from '../test/renderApp'
 
 function renderPage() {
-  return render(
-    <MemoryRouter initialEntries={['/login']}>
-      <LoginPage />
-    </MemoryRouter>,
-  )
+  return renderAt('/login')
 }
 
 describe('LoginPage', () => {
