@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Property } from '../api'
 import { useWatchlist } from '../watchlist/WatchlistContext'
-import { focusRing } from './styles'
+import { focusRing, pillOutline, pillSolid } from './styles'
 
 function Heart({ filled }: { filled: boolean }) {
   return (
@@ -51,7 +51,7 @@ function WatchlistToggle({
         title={label}
         disabled={busy}
         onClick={onClick}
-        className={`inline-flex size-10 cursor-pointer items-center justify-center rounded-full bg-white text-brand-text shadow-sm ring-1 ring-gray-200 hover:bg-page disabled:cursor-wait ${focusRing}`}
+        className={`inline-flex size-10 cursor-pointer items-center justify-center rounded-full bg-white text-brand-text shadow-[0_4px_12px_rgba(0,0,0,0.08)] hover:bg-tint disabled:cursor-wait ${focusRing}`}
       >
         <Heart filled={saved} />
       </button>
@@ -63,11 +63,7 @@ function WatchlistToggle({
       aria-pressed={saved}
       disabled={busy}
       onClick={onClick}
-      className={`inline-flex h-11 cursor-pointer items-center gap-2 rounded-md px-4 font-semibold disabled:cursor-wait ${
-        saved
-          ? 'bg-white text-ink ring-1 ring-gray-500 hover:bg-page'
-          : 'bg-brand text-ink hover:brightness-95'
-      } ${focusRing}`}
+      className={saved ? `${pillOutline} bg-white` : pillSolid}
     >
       <Heart filled={saved} />
       {label}

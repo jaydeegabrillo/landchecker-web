@@ -1,7 +1,9 @@
 import { Link } from 'react-router'
 import { focusRing } from './styles'
 
-const item = `inline-flex h-10 min-w-10 items-center justify-center rounded-md px-3 text-sm font-medium ${focusRing}`
+const item = `inline-flex size-[42px] items-center justify-center rounded-full border text-[15px] font-medium transition ${focusRing}`
+const idle = `${item} border-line bg-white text-ink hover:border-brand hover:text-brand-text`
+const off = `${item} border-line bg-white text-xl text-[#cdbfba]`
 
 function Pagination({
   page,
@@ -15,16 +17,18 @@ function Pagination({
   if (totalPages <= 1) return null
   const pages = Array.from({ length: totalPages }, (_, i) => i + 1)
   return (
-    <nav aria-label="Pagination" className="mt-8 flex justify-center">
-      <ul className="flex flex-wrap items-center gap-1">
+    <nav aria-label="Pagination" className="mt-10 flex justify-center">
+      <ul className="flex flex-wrap items-center gap-1.5">
         <li>
           {page > 1 ? (
-            <Link to={hrefFor(page - 1)} className={`${item} hover:bg-white`}>
-              Previous
+            <Link to={hrefFor(page - 1)} aria-label="Previous" className={idle}>
+              <span aria-hidden="true" className="text-xl leading-none">
+                ‹
+              </span>
             </Link>
           ) : (
-            <span className={`${item} text-gray-400`} aria-hidden="true">
-              Previous
+            <span className={off} aria-hidden="true">
+              ‹
             </span>
           )}
         </li>
@@ -33,9 +37,11 @@ function Pagination({
             <Link
               to={hrefFor(n)}
               aria-current={n === page ? 'page' : undefined}
-              className={`${item} ${
-                n === page ? 'bg-ink text-white' : 'hover:bg-white'
-              }`}
+              className={
+                n === page
+                  ? `${item} border-brand-text bg-brand-text text-white`
+                  : idle
+              }
             >
               {n}
             </Link>
@@ -43,12 +49,14 @@ function Pagination({
         ))}
         <li>
           {page < totalPages ? (
-            <Link to={hrefFor(page + 1)} className={`${item} hover:bg-white`}>
-              Next
+            <Link to={hrefFor(page + 1)} aria-label="Next" className={idle}>
+              <span aria-hidden="true" className="text-xl leading-none">
+                ›
+              </span>
             </Link>
           ) : (
-            <span className={`${item} text-gray-400`} aria-hidden="true">
-              Next
+            <span className={off} aria-hidden="true">
+              ›
             </span>
           )}
         </li>

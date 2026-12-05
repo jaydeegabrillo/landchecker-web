@@ -4,6 +4,8 @@ import { propertyTypeLabel, roomsText } from '../lib/labels'
 import { useLiveProperty } from '../live/LiveUpdatesContext'
 import { ListingTypeBadge, LiveBadge, StatusBadge } from './Badges'
 import PriceTag from './PriceTag'
+import PropertyArt from './PropertyArt'
+import { focusRing } from './styles'
 import WatchlistToggle from './WatchlistToggle'
 
 function PropertyCard({
@@ -16,37 +18,49 @@ function PropertyCard({
   const { shown, change } = useLiveProperty(property)
   const rooms = roomsText(shown.rooms)
   return (
-    <article className="relative flex flex-col gap-3 rounded-xl bg-white p-5 shadow-sm ring-1 ring-black/5 transition hover:shadow-md">
-      <div className="flex flex-wrap items-center gap-2 pr-12">
-        <ListingTypeBadge type={shown.listing_type} />
-        <StatusBadge status={shown.status} />
-        {change && <LiveBadge text={change} />}
+    <article className="group flex flex-col overflow-hidden rounded-[20px] border border-line bg-white transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(255,94,56,0.14)]">
+      <div
+        data-testid="property-art"
+        className="relative grid aspect-[4/3] place-items-center bg-linear-160 from-tint to-tint-2"
+      >
+        <PropertyArt type={shown.property_type} className="w-[42%]" />
+        <div className="absolute top-3.5 left-3.5 flex flex-wrap gap-1.5 pr-14">
+          <ListingTypeBadge type={shown.listing_type} />
+          {change && <LiveBadge text={change} />}
+        </div>
+        <div className="absolute top-3 right-3">
+          <WatchlistToggle property={shown} variant="icon" />
+        </div>
       </div>
-      <div className="absolute top-4 right-4">
-        <WatchlistToggle property={shown} variant="icon" />
+      <div className="flex flex-1 flex-col px-[22px] pt-5 pb-[22px]">
+        <h2 className="text-[19px] leading-snug font-semibold">
+          <Link
+            to={`/properties/${shown.id}`}
+            state={from !== undefined ? { from } : undefined}
+            className={`rounded-sm hover:text-brand-text ${focusRing}`}
+          >
+            {shown.title}
+          </Link>
+        </h2>
+        <p className="mt-1.5 text-sm text-muted">
+          {shown.address.suburb}, {shown.address.state}
+        </p>
+        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+          <p className="flex gap-x-1.5">
+            <span>{propertyTypeLabel[shown.property_type]}</span>
+            {rooms && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{rooms}</span>
+              </>
+            )}
+          </p>
+          <StatusBadge status={shown.status} />
+        </div>
+        <div className="mt-auto pt-3.5">
+          <PriceTag property={shown} />
+        </div>
       </div>
-      <h2 className="text-lg leading-snug font-semibold">
-        <Link
-          to={`/properties/${shown.id}`}
-          state={from !== undefined ? { from } : undefined}
-          className="rounded-sm hover:text-brand-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-        >
-          {shown.title}
-        </Link>
-      </h2>
-      <p className="text-sm text-gray-700">
-        {shown.address.suburb}, {shown.address.state}
-      </p>
-      <PriceTag property={shown} />
-      <p className="mt-auto flex flex-wrap gap-x-3 text-sm text-gray-700">
-        <span>{propertyTypeLabel[shown.property_type]}</span>
-        {rooms && (
-          <>
-            <span aria-hidden="true">·</span>
-            <span>{rooms}</span>
-          </>
-        )}
-      </p>
     </article>
   )
 }
