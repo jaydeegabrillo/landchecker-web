@@ -9,8 +9,8 @@ const items = [
 
 /**
  * "Properties" disclosure menu in the header: a button that shows two links.
- * Escape closes it (focus back on the button), as does a click elsewhere or
- * choosing an item.
+ * Escape closes it (focus back on the button), as do a click elsewhere,
+ * tabbing past it, or choosing an item.
  */
 function PropertiesMenu() {
   const [open, setOpen] = useState(false)
@@ -36,15 +36,28 @@ function PropertiesMenu() {
     }
   }
 
+  // Tabbing out of the menu closes it. A blur with no new focus target (Safari
+  // does not focus links on click) is left to the outside-click handler, so a
+  // click on an item is never cut short.
+  function onBlur(e: React.FocusEvent) {
+    const next = e.relatedTarget as Node | null
+    if (open && next && !rootRef.current?.contains(next)) setOpen(false)
+  }
+
   return (
-    <div ref={rootRef} className="relative" onKeyDown={onKeyDown}>
+    <div
+      ref={rootRef}
+      className="relative"
+      onKeyDown={onKeyDown}
+      onBlur={onBlur}
+    >
       <button
         ref={buttonRef}
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
-        className={`inline-flex cursor-pointer items-center gap-1 rounded-sm py-1 text-sm font-medium min-[400px]:text-[15px] sm:text-base ${
+        className={`inline-flex cursor-pointer items-center gap-1 rounded-sm py-1 text-sm font-medium min-[440px]:text-[15px] sm:text-base ${
           onExplore
             ? 'text-brand-text underline decoration-brand decoration-2 underline-offset-[10px]'
             : 'text-ink hover:text-brand-text'

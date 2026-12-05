@@ -4,7 +4,7 @@ import { pillOutline } from '../components/styles'
 function NotFoundPage() {
   return (
     <div className="flex flex-1 flex-col items-center justify-center bg-linear-to-b from-tint to-white px-4 py-20 text-center">
-      <p className="text-8xl leading-none font-bold tracking-tight text-brand sm:text-[140px]">
+      <p className="text-8xl leading-none font-bold tracking-tight text-brand-text sm:text-[140px]">
         404
       </p>
       <h1 className="mt-4 text-3xl font-bold tracking-tight">Page not found</h1>

@@ -43,6 +43,31 @@ describe('Properties menu', () => {
     return button
   }
 
+  it('closes when keyboard focus moves past it', () => {
+    renderAt('/watchlist')
+    const button = open()
+    const forRent = screen.getByRole('link', { name: 'For rent' })
+    const watchlist = screen.getByRole('link', { name: /^Watchlist/ })
+    fireEvent.blur(forRent, { relatedTarget: watchlist })
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('stays open on a blur with no new focus target, so an item click still lands', () => {
+    renderAt('/watchlist')
+    const button = open()
+    fireEvent.blur(button, { relatedTarget: null })
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('stays open while focus moves between its own items', () => {
+    renderAt('/watchlist')
+    const button = open()
+    const forSale = screen.getByRole('link', { name: 'For sale' })
+    const forRent = screen.getByRole('link', { name: 'For rent' })
+    fireEvent.blur(forSale, { relatedTarget: forRent })
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+  })
+
   it('opens to For sale and For rent', () => {
     renderAt('/watchlist')
     const button = open()
@@ -134,7 +159,8 @@ describe('routes', () => {
       expect(
         screen.getByRole('link', { name: 'Back to Explore' }),
       ).toHaveAttribute('href', '/')
-      expect(screen.getByText('404')).toBeInTheDocument()
+      // The deep orange: light orange text on the tint is too faint to read.
+      expect(screen.getByText('404')).toHaveClass('text-brand-text')
     },
   )
   it('makes no network request when it renders', () => {

@@ -13,11 +13,11 @@ function SiteHeader() {
           <img
             src={logoUrl}
             alt="Landchecker"
-            className="h-4 w-auto min-[400px]:h-6 sm:h-[30px]"
+            className="h-4 w-auto min-[440px]:h-6 sm:h-[30px]"
           />
         </Link>
         <nav aria-label="Main">
-          <ul className="flex items-center gap-2 min-[400px]:gap-5 sm:gap-8">
+          <ul className="flex items-center gap-2 min-[440px]:gap-5 sm:gap-8">
             <li>
               <PropertiesMenu />
             </li>
@@ -25,7 +25,7 @@ function SiteHeader() {
               <NavLink
                 to="/watchlist"
                 className={({ isActive }) =>
-                  `inline-flex items-center gap-1.5 rounded-sm py-1 text-sm font-medium min-[400px]:text-[15px] sm:text-base ${
+                  `inline-flex items-center gap-1.5 rounded-sm py-1 text-sm font-medium min-[440px]:text-[15px] sm:text-base ${
                     isActive
                       ? 'text-brand-text underline decoration-brand decoration-2 underline-offset-[10px]'
                       : 'text-ink hover:text-brand-text'
@@ -35,7 +35,7 @@ function SiteHeader() {
                 <svg
                   viewBox="0 0 24 24"
                   aria-hidden="true"
-                  className="size-5 min-[400px]:hidden"
+                  className="size-5 min-[440px]:hidden"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2"
@@ -45,7 +45,7 @@ function SiteHeader() {
                     d="M12 20.5s-7.5-4.6-9.4-9.3C1.3 7.9 3.4 4.5 6.9 4.5c2 0 3.6 1.1 5.1 3 1.5-1.9 3.1-3 5.1-3 3.5 0 5.6 3.4 4.3 6.7-1.9 4.7-9.4 9.3-9.4 9.3Z"
                   />
                 </svg>
-                <span className="sr-only min-[400px]:not-sr-only">
+                <span className="sr-only min-[440px]:not-sr-only">
                   Watchlist
                 </span>
                 <span className="inline-block min-w-5 rounded-full bg-brand-text px-1.5 text-center text-xs leading-5 font-bold text-white">
@@ -57,7 +57,7 @@ function SiteHeader() {
               <NavLink
                 to="/login"
                 className={({ isActive }) =>
-                  `inline-flex h-8 items-center rounded-full border-[1.5px] border-brand px-2.5 text-sm min-[400px]:h-9 min-[400px]:px-3 min-[400px]:text-[15px] font-semibold text-brand-text hover:bg-tint sm:h-11 sm:px-6 ${
+                  `inline-flex h-8 items-center rounded-full border-[1.5px] border-brand px-2.5 text-sm min-[440px]:h-9 min-[440px]:px-3 min-[440px]:text-[15px] font-semibold text-brand-text hover:bg-tint sm:h-11 sm:px-6 ${
                     isActive ? 'bg-tint' : ''
                   } ${focusRing}`
                 }
