@@ -24,6 +24,10 @@ To see the error states:
 - Register with the email `taken@example.com`: "Email has already been taken".
 - Add `?simulate=error` to any page's address (for example http://localhost:5173/?simulate=error): the page's data fails to load and shows "Try again".
 
+### Look
+
+White and orange only, with no dark backgrounds. The colours live in the `@theme` block in `src/index.css`. The Outfit font is bundled with the app (`@fontsource-variable/outfit`), so no font requests go to Google. Until there are real photos, cards show orange line drawings for each property type.
+
 ## Prerequisites
 
 Docker with Compose. You do not need Node installed.
