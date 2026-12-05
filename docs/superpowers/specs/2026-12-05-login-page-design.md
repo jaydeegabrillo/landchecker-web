@@ -100,6 +100,29 @@ My calls (not yet agreed, owner can overrule):
 - `npm run lint`, `format:check`, `test` and `build` pass inside the
   container, and `docker build --target prod` serves the page and its logo.
 
+## Revision after routing (2026-12-05)
+
+The routing, Tailwind and favicon change
+(`2026-12-05-routing-tailwind-favicon-design.md`) landed first, at the owner's
+request. The owner then asked for the form to be built now ("there is no point
+in creating a login page without a login form"). What changes from the above:
+
+- The login page is the `/login` route, replacing the stub there. `/` stays the
+  home placeholder; the starter page is no longer replaced, and the README's
+  `/login` wording changes from "still a stub" to a static login form.
+- "No router" and "Plain CSS, no CSS framework" are dropped: the page is styled
+  with Tailwind classes and the brand colours in the theme (`ink`, `page`,
+  `brand`, `brand-text`). "No new dependencies" still holds.
+- The favicon is no longer a non-goal; it is already done.
+- My call: the logo in the dark bar links to `/`, so the login page is never a
+  dead end (it replaces the stub's "Home" link). Its accessible name is the
+  logo's alt text, "Landchecker".
+- My call: the login page does not use the placeholder `PageShell`; layout C has
+  its own header bar.
+
+Everything else above (layout C, the fields, blocked submission, `noValidate`,
+contrast choices, no state) is unchanged.
+
 ## Left to the builder
 
 Spacing, font sizes, exact colours, focus styles, file layout inside `src/`, the
