@@ -5,7 +5,7 @@ import logoUrl from '../assets/landchecker-logo.svg'
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink'
 const inputClass =
-  'h-11 w-full rounded-md border border-gray-300 bg-white px-3 text-base focus:border-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink'
+  'h-11 w-full rounded-md border border-gray-500 bg-white px-3 text-base focus:border-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink'
 
 // Static display only: sign-in is not wired to the API yet.
 // Remove noValidate and these handlers when real sign-in lands.

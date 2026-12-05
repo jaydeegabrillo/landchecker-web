@@ -45,7 +45,7 @@ All npm commands run in the container: `docker compose run --rm -T web npm run <
 - Consumes: the `/login` route in `src/App.tsx` (unchanged), theme colours `ink`, `page`, `brand`, `brand-text`.
 - Produces: `LoginPage()` default export, no props; must render inside a router.
 
-- [ ] **Step 1: Add the logo** — copy `C:/Users/jayde/AppData/Local/Temp/claude/s/431861831942/scratchpad/lc-site/nav-logo.svg` to `src/assets/landchecker-logo.svg`. Expected: contains `#FF5E38` and `fill="white"`.
+- [ ] **Step 1: Add the logo** — copy `C:/Users/jayde/AppData/Local/Temp/claude/s/431861831942/scratchpad/lc-site/nav-logo.svg` to `src/assets/landchecker-logo.svg`. Expected: contains `fill="#FF5E38"` (mark and lettering are both orange).
 
 - [ ] **Step 2: Write failing tests** in `src/pages/LoginPage.test.tsx` (render inside `MemoryRouter`):
   - logo: `getByRole('img', { name: 'Landchecker' })` has an `.svg` src, and `getByRole('link', { name: 'Landchecker' })` has `href="/"`.

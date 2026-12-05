@@ -39,8 +39,8 @@ nothing yet. Wiring it to the API comes later, once the backend exists.
   the address bar; pressing Enter in a field must not do that.
 - Controls that misbehave. The Log in button and the "Forgot password?" link do
   nothing, on purpose, and nothing else on the page should surprise anyone.
-- A logo that is hard to read. The wordmark has white lettering, so it must sit
-  on the dark bar, never on the light page.
+- A logo that is hard to read. The wordmark is designed for the website's dark
+  header, so it sits on the dark bar, never on the light page.
 
 ## Constraints
 
@@ -49,8 +49,8 @@ nothing yet. Wiring it to the API comes later, once the backend exists.
 - No router: the login page is the only view.
 - Plain CSS, no CSS framework.
 - The logo is Landchecker's artwork, copied from their website at the owner's
-  request: the header wordmark (an inline SVG with an orange `#FF5E38` mark and
-  white lettering).
+  request: the header wordmark (an inline SVG, mark and lettering both orange
+  `#FF5E38`, about 5.4:1 contrast on the dark bar).
 - Everything keeps running in Docker, including the production image.
 
 ## Approaches considered
