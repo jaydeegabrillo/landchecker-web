@@ -1,4 +1,5 @@
 import { Outlet } from 'react-router'
+import SiteFooter from './SiteFooter'
 import SiteHeader from './SiteHeader'
 
 function Layout() {
@@ -8,6 +9,7 @@ function Layout() {
       <main className="flex flex-1 flex-col">
         <Outlet />
       </main>
+      <SiteFooter />
     </div>
   )
 }

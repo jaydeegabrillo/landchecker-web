@@ -1,10 +1,22 @@
-// Shared Tailwind class strings, so focus and link styles stay consistent.
+// Shared Tailwind class strings, so the look stays consistent across pages.
 export const focusRing =
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink'
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand'
 
-export const linkClass = `rounded-sm text-brand-text underline underline-offset-2 hover:no-underline ${focusRing}`
+export const linkClass = `rounded-sm font-medium text-brand-text underline underline-offset-4 decoration-brand/40 hover:decoration-brand ${focusRing}`
 
-export const primaryButton = `inline-flex h-11 cursor-pointer items-center justify-center rounded-md bg-brand px-5 font-semibold text-ink hover:brightness-95 disabled:cursor-wait disabled:opacity-70 ${focusRing}`
+const pill = `inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold whitespace-nowrap transition disabled:cursor-wait disabled:opacity-70 ${focusRing}`
 
-export const inputClass =
-  'h-11 w-full rounded-md border border-gray-500 bg-white px-3 text-base focus:border-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink'
+/** Deep orange with white text (readable at small sizes). */
+export const pillSolid = `${pill} bg-brand-text text-white hover:bg-[#b23a1b]`
+
+export const pillOutline = `${pill} border-[1.5px] border-brand text-brand-text hover:bg-tint`
+
+export const pillGhost = `${pill} border-[1.5px] border-ink/80 bg-white text-ink hover:bg-tint`
+
+/** Kept for existing callers: the solid pill. */
+export const primaryButton = pillSolid
+
+export const cardClass =
+  'rounded-[20px] border border-line bg-white shadow-[0_14px_40px_rgba(42,38,38,0.05)]'
+
+export const inputClass = `h-12 w-full rounded-xl border border-[#cdbfba] bg-white px-4 text-base text-ink placeholder:text-[#a59d9a] focus:border-brand ${focusRing}`

@@ -1,14 +1,23 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-ink: #231f23;
-  --color-page: #f7f6f5;
+  --font-sans: 'Outfit Variable', system-ui, sans-serif;
+
+  /* Text only, never a background. */
+  --color-ink: #2a2626;
+  --color-muted: #6f6866;
+  /* Accent orange: borders, drawings, underlines, focus. Not behind white text. */
   --color-brand: #ff5e38;
+  /* Deeper orange: solid fills carrying white text, and orange text. */
   --color-brand-text: #c8421f;
+  --color-tint: #fff5f1;
+  --color-tint-2: #ffe9e1;
+  --color-line: #f1e4de;
+  --color-page: #ffffff;
 }
 
 @layer base {
   body {
-    @apply bg-page text-ink;
+    @apply bg-page font-sans text-ink antialiased;
   }
 }

@@ -1,17 +1,17 @@
-import { screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { addToWatchlist } from './api'
 import { renderAt } from './test/renderApp'
 
 describe('shared header', () => {
   it.each(['/', '/watchlist', '/login', '/register', '/nope'])(
-    '%s has the header navigation',
-    async (path) => {
+    '%s has the header navigation and footer',
+    (path) => {
       renderAt(path)
       const nav = screen.getByRole('navigation', { name: 'Main' })
       expect(
-        within(nav).getByRole('link', { name: 'Explore' }),
-      ).toHaveAttribute('href', '/')
+        within(nav).getByRole('button', { name: 'Properties' }),
+      ).toHaveAttribute('aria-expanded', 'false')
       expect(
         within(nav).getByRole('link', { name: /^Watchlist/ }),
       ).toHaveAttribute('href', '/watchlist')
@@ -23,6 +23,9 @@ describe('shared header', () => {
         'href',
         '/',
       )
+      expect(screen.getByRole('contentinfo')).toHaveTextContent(
+        'Sample data preview',
+      )
     },
   )
   it('shows how many properties are saved', async () => {
@@ -30,6 +33,65 @@ describe('shared header', () => {
     renderAt('/')
     const link = screen.getByRole('link', { name: /^Watchlist/ })
     expect(await within(link).findByText('1')).toBeInTheDocument()
+  })
+})
+
+describe('Properties menu', () => {
+  function open() {
+    const button = screen.getByRole('button', { name: 'Properties' })
+    fireEvent.click(button)
+    return button
+  }
+
+  it('opens to For sale and For rent', () => {
+    renderAt('/watchlist')
+    const button = open()
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('link', { name: 'For sale' })).toHaveAttribute(
+      'href',
+      '/?listing_type=sale',
+    )
+    expect(screen.getByRole('link', { name: 'For rent' })).toHaveAttribute(
+      'href',
+      '/?listing_type=rent',
+    )
+  })
+
+  it('closes and navigates when an item is chosen', () => {
+    renderAt('/watchlist')
+    open()
+    fireEvent.click(screen.getByRole('link', { name: 'For rent' }))
+    expect(screen.getByTestId('location')).toHaveTextContent(
+      /^\/\?listing_type=rent$/,
+    )
+    expect(
+      screen.queryByRole('link', { name: 'For sale' }),
+    ).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Properties' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
+  })
+
+  it('closes on Escape and returns focus to the button', () => {
+    renderAt('/watchlist')
+    const button = open()
+    const item = screen.getByRole('link', { name: 'For sale' })
+    item.focus()
+    fireEvent.keyDown(item, { key: 'Escape' })
+    expect(
+      screen.queryByRole('link', { name: 'For sale' }),
+    ).not.toBeInTheDocument()
+    expect(document.activeElement).toBe(button)
+  })
+
+  it('closes when clicking elsewhere', () => {
+    renderAt('/watchlist')
+    open()
+    fireEvent.mouseDown(document.body)
+    expect(
+      screen.queryByRole('link', { name: 'For sale' }),
+    ).not.toBeInTheDocument()
   })
 })
 
