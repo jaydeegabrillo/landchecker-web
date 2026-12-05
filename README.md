@@ -2,7 +2,7 @@
 
 The customer-facing frontend for Landchecker: search property listings (for sale or for rent) and save favourites to a watchlist. It is a Vite + React + TypeScript app that talks to the Rails API in `landchecker-api`.
 
-The app has three pages so far: `/` (a home placeholder), `/login` (the login page, still a stub) and a "Page not found" page for any other URL.
+The app has three pages so far: `/` (a home placeholder), `/login` (a static login form: signing in does nothing yet, because the login backend is still in development) and a "Page not found" page for any other URL.
 
 ## Prerequisites
 
