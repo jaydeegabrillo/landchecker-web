@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import type { FormEvent } from 'react'
 import type { Filters, ListingType, PropertyType, Sort } from '../api'
 import { listingTypeLabel, propertyTypeLabel } from '../lib/labels'
 import { focusRing } from './styles'
@@ -21,8 +21,9 @@ function toNumber(text: string): number | undefined {
 
 /**
  * The explore filters. Selects apply on change; the price range applies on
- * submit (Enter or Apply). Remount it (key) when the URL changes so the
- * price inputs follow.
+ * submit (Enter or Apply). The price inputs reset only when the applied
+ * price in the URL changes, so a typed value survives a select change and
+ * focus stays where it was.
  */
 function FilterBar({
   filters,
@@ -35,9 +36,6 @@ function FilterBar({
   onChange: (filters: Filters, sort: Sort) => void
   onClear: () => void
 }) {
-  const [minText, setMinText] = useState(filters.min_price?.toString() ?? '')
-  const [maxText, setMaxText] = useState(filters.max_price?.toString() ?? '')
-
   function set<K extends keyof Filters>(key: K, value: Filters[K]) {
     const next = { ...filters }
     if (value === undefined) delete next[key]
@@ -50,8 +48,9 @@ function FilterBar({
     const next = { ...filters }
     delete next.min_price
     delete next.max_price
-    const min = toNumber(minText)
-    const max = toNumber(maxText)
+    const form = new FormData(event.currentTarget)
+    const min = toNumber(String(form.get('min_price') ?? ''))
+    const max = toNumber(String(form.get('max_price') ?? ''))
     if (min !== undefined) next.min_price = min
     if (max !== undefined) next.max_price = max
     onChange(next, sort)
@@ -126,8 +125,9 @@ function FilterBar({
           min={0}
           step={1}
           placeholder="No min"
-          value={minText}
-          onChange={(e) => setMinText(e.target.value)}
+          key={`min-${filters.min_price ?? ''}`}
+          name="min_price"
+          defaultValue={filters.min_price ?? ''}
         />
       </label>
       <label className={field}>
@@ -139,8 +139,9 @@ function FilterBar({
           min={0}
           step={1}
           placeholder="No max"
-          value={maxText}
-          onChange={(e) => setMaxText(e.target.value)}
+          key={`max-${filters.max_price ?? ''}`}
+          name="max_price"
+          defaultValue={filters.max_price ?? ''}
         />
       </label>
       <label className={field}>

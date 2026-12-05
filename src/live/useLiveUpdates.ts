@@ -1,29 +1,5 @@
-import { useEffect, useState } from 'react'
-import {
-  subscribeToPropertyUpdates,
-  type Property,
-  type PropertyUpdate,
-} from '../api'
+import type { Property, PropertyUpdate } from '../api'
 import { effectivePrice } from '../lib/price'
-
-/** The latest live update per property id, for as long as the page is open. */
-export function useLiveUpdates(): Map<number, PropertyUpdate> {
-  const [updates, setUpdates] = useState(
-    () => new Map<number, PropertyUpdate>(),
-  )
-  useEffect(
-    () =>
-      subscribeToPropertyUpdates((u) =>
-        setUpdates((prev) => {
-          const next = new Map(prev)
-          next.set(u.id, { ...prev.get(u.id), ...u })
-          return next
-        }),
-      ),
-    [],
-  )
-  return updates
-}
 
 export function applyUpdate(p: Property, u?: PropertyUpdate): Property {
   if (!u) return p

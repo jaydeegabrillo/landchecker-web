@@ -3,12 +3,10 @@ import { Link } from 'react-router'
 import { ErrorMessage, Loading } from '../components/LoadState'
 import PropertyCard from '../components/PropertyCard'
 import { primaryButton } from '../components/styles'
-import { useLiveUpdates } from '../live/useLiveUpdates'
 import { useWatchlist } from '../watchlist/WatchlistContext'
 
 function WatchlistPage() {
   const { items, count, status, reload } = useWatchlist()
-  const updates = useLiveUpdates()
 
   // Fetch fresh on every visit, so the list (and any error) is current.
   useEffect(() => {
@@ -46,12 +44,7 @@ function WatchlistPage() {
       ) : (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((p) => (
-            <PropertyCard
-              key={p.id}
-              property={p}
-              update={updates.get(p.id)}
-              from="/watchlist"
-            />
+            <PropertyCard key={p.id} property={p} from="/watchlist" />
           ))}
         </div>
       )}

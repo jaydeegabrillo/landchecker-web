@@ -1,22 +1,19 @@
 import { Link } from 'react-router'
-import type { Property, PropertyUpdate } from '../api'
+import type { Property } from '../api'
 import { propertyTypeLabel, roomsText } from '../lib/labels'
-import { applyUpdate, describeUpdate } from '../live/useLiveUpdates'
+import { useLiveProperty } from '../live/LiveUpdatesContext'
 import { ListingTypeBadge, LiveBadge, StatusBadge } from './Badges'
 import PriceTag from './PriceTag'
 import WatchlistToggle from './WatchlistToggle'
 
 function PropertyCard({
   property,
-  update,
   from,
 }: {
   property: Property
-  update?: PropertyUpdate
   from?: string
 }) {
-  const shown = applyUpdate(property, update)
-  const change = update ? describeUpdate(property, update) : null
+  const { shown, change } = useLiveProperty(property)
   const rooms = roomsText(shown.rooms)
   return (
     <article className="relative flex flex-col gap-3 rounded-xl bg-white p-5 shadow-sm ring-1 ring-black/5 transition hover:shadow-md">

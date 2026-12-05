@@ -203,4 +203,73 @@ describe('ExplorePage', () => {
     expect(within(target).getByText('Now under offer')).toBeInTheDocument()
     expect(within(target).getByText('Under offer')).toBeInTheDocument()
   })
+
+  it('keeps keyboard focus on a filter after changing it', async () => {
+    renderAt('/')
+    await cards()
+    const select = screen.getByLabelText('Listing type')
+    select.focus()
+    fireEvent.change(select, { target: { value: 'sale' } })
+    await cards()
+    expect(location()).toBe('/?listing_type=sale')
+    expect(document.activeElement).toBe(screen.getByLabelText('Listing type'))
+  })
+
+  it('keeps a typed but unapplied price when a select changes', async () => {
+    renderAt('/')
+    await cards()
+    fireEvent.change(screen.getByLabelText('Min price'), {
+      target: { value: '500' },
+    })
+    fireEvent.change(screen.getByLabelText('Listing type'), {
+      target: { value: 'rent' },
+    })
+    await cards()
+    expect(screen.getByLabelText('Min price')).toHaveValue(500)
+  })
+
+  it('keeps a live badge after the results reload', async () => {
+    renderAt('/')
+    await cards()
+    act(() => {
+      pushFakeUpdate({
+        id: 1,
+        status: 'under_offer',
+        changed_at: '2026-12-06T10:00:00Z',
+      })
+    })
+    fireEvent.change(screen.getByLabelText('Property type'), {
+      target: { value: 'house' },
+    })
+    const all = await cards()
+    const target = all.find((c) =>
+      within(c).queryByText('Sunlit family home near the park'),
+    )!
+    expect(within(target).getByText('Now under offer')).toBeInTheDocument()
+  })
+
+  it('keeps a live badge when opening the property', async () => {
+    renderAt('/')
+    const all = await cards()
+    const target = all.find((c) =>
+      within(c).queryByText('Sunlit family home near the park'),
+    )!
+    act(() => {
+      pushFakeUpdate({
+        id: 1,
+        discount_price: 1400000,
+        changed_at: '2026-12-06T10:00:00Z',
+      })
+    })
+    fireEvent.click(
+      within(target).getByRole('link', {
+        name: 'Sunlit family home near the park',
+      }),
+    )
+    await screen.findByRole('heading', {
+      level: 1,
+      name: 'Sunlit family home near the park',
+    })
+    expect(screen.getByText('Price dropped')).toBeInTheDocument()
+  })
 })

@@ -13,7 +13,6 @@ import Pagination from '../components/Pagination'
 import PropertyCard from '../components/PropertyCard'
 import { focusRing } from '../components/styles'
 import { buildExploreSearch, parseExploreParams } from '../explore/searchParams'
-import { useLiveUpdates } from '../live/useLiveUpdates'
 
 type Load =
   | { status: 'loading'; key: string }
@@ -37,7 +36,6 @@ function ExplorePage() {
   const [attempt, setAttempt] = useState(0)
   const loadKey = `${search}#${attempt}`
   const [load, setLoad] = useState<Load>({ status: 'loading', key: loadKey })
-  const updates = useLiveUpdates()
 
   useEffect(() => {
     if (invalidRange) return
@@ -75,7 +73,6 @@ function ExplorePage() {
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8">
       <h1 className="mb-6 text-3xl font-bold">Explore properties</h1>
       <FilterBar
-        key={search}
         filters={filters}
         sort={sort}
         onChange={(f, s) => go(f, s)}
@@ -114,12 +111,7 @@ function ExplorePage() {
             </p>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {current.result.items.map((p) => (
-                <PropertyCard
-                  key={p.id}
-                  property={p}
-                  update={updates.get(p.id)}
-                  from={`/${search}`}
-                />
+                <PropertyCard key={p.id} property={p} from={`/${search}`} />
               ))}
             </div>
             <Pagination

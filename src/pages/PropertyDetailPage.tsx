@@ -1,22 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
-import {
-  ApiError,
-  getProperty,
-  type Property,
-  type PropertyUpdate,
-} from '../api'
+import { ApiError, getProperty, type Property } from '../api'
 import { ListingTypeBadge, LiveBadge, StatusBadge } from '../components/Badges'
 import { ErrorMessage, Loading } from '../components/LoadState'
 import PriceTag from '../components/PriceTag'
 import { linkClass } from '../components/styles'
 import WatchlistToggle from '../components/WatchlistToggle'
 import { listingTypeLabel, propertyTypeLabel, statusLabel } from '../lib/labels'
-import {
-  applyUpdate,
-  describeUpdate,
-  useLiveUpdates,
-} from '../live/useLiveUpdates'
+import { useLiveProperty } from '../live/LiveUpdatesContext'
 import NotFoundPage from './NotFoundPage'
 
 type Load =
@@ -37,7 +28,6 @@ function PropertyDetailPage() {
   const [attempt, setAttempt] = useState(0)
   const key = `${id}#${attempt}`
   const [load, setLoad] = useState<Load>({ status: 'loading', key })
-  const updates = useLiveUpdates()
 
   useEffect(() => {
     if (id === null) return
@@ -76,26 +66,14 @@ function PropertyDetailPage() {
           onRetry={() => setAttempt((n) => n + 1)}
         />
       ) : (
-        <Details
-          shown={applyUpdate(current.property, updates.get(id))}
-          change={describeLive(current.property, updates.get(id))}
-        />
+        <Details property={current.property} />
       )}
     </div>
   )
 }
 
-function describeLive(p: Property, u: PropertyUpdate | undefined) {
-  return u ? describeUpdate(p, u) : null
-}
-
-function Details({
-  shown: p,
-  change,
-}: {
-  shown: Property
-  change: string | null
-}) {
+function Details({ property }: { property: Property }) {
+  const { shown: p, change } = useLiveProperty(property)
   const facts: [string, string][] = [
     ['Rooms', String(p.rooms)],
     ['Property type', propertyTypeLabel[p.property_type]],

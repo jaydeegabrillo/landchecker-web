@@ -6,21 +6,24 @@ import NotFoundPage from './pages/NotFoundPage'
 import PropertyDetailPage from './pages/PropertyDetailPage'
 import RegisterPage from './pages/RegisterPage'
 import WatchlistPage from './pages/WatchlistPage'
+import { LiveUpdatesProvider } from './live/LiveUpdatesContext'
 import { WatchlistProvider } from './watchlist/WatchlistContext'
 
 function App() {
   return (
     <WatchlistProvider>
-      <Routes>
-        <Route element={<Layout />}>
-          <Route path="/" element={<ExplorePage />} />
-          <Route path="/properties/:id" element={<PropertyDetailPage />} />
-          <Route path="/watchlist" element={<WatchlistPage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Route>
-      </Routes>
+      <LiveUpdatesProvider>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route path="/" element={<ExplorePage />} />
+            <Route path="/properties/:id" element={<PropertyDetailPage />} />
+            <Route path="/watchlist" element={<WatchlistPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Routes>
+      </LiveUpdatesProvider>
     </WatchlistProvider>
   )
 }
