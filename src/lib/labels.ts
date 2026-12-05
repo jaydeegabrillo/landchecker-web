@@ -19,3 +19,9 @@ export const statusLabel: Record<PropertyStatus, string> = {
   sold: 'Sold',
   leased: 'Leased',
 }
+
+/** "3 rooms", "1 room", or null for land (no rooms). */
+export function roomsText(rooms: number): string | null {
+  if (rooms === 0) return null
+  return rooms === 1 ? '1 room' : `${rooms} rooms`
+}
