@@ -1,13 +1,15 @@
-import { apiUrl } from './config'
+import { Route, Routes } from 'react-router'
+import HomePage from './pages/HomePage'
+import LoginPage from './pages/LoginPage'
+import NotFoundPage from './pages/NotFoundPage'
 
 function App() {
   return (
-    <main>
-      <h1>Landchecker</h1>
-      <p>
-        API: <code>{apiUrl}</code>
-      </p>
-    </main>
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
   )
 }
 

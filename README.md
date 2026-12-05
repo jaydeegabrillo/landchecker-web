@@ -2,7 +2,7 @@
 
 The customer-facing frontend for Landchecker: search property listings (for sale or for rent) and save favourites to a watchlist. It is a Vite + React + TypeScript app that talks to the Rails API in `landchecker-api`.
 
-Right now this repo holds the development environment and a starter page. Features come later.
+The app has three pages so far: `/` (a home placeholder), `/login` (the login page, still a stub) and a "Page not found" page for any other URL.
 
 ## Prerequisites
 
@@ -41,13 +41,14 @@ Run these in the container. Add `-T` (`docker compose run --rm -T web ...`) when
 | Format           | `docker compose run --rm web npm run format`       |
 | Build            | `docker compose run --rm web npm run build`        |
 
-Linting uses oxlint (the Vite template's linter), formatting uses Prettier, and tests use Vitest with React Testing Library.
+Linting uses oxlint (the Vite template's linter), formatting uses Prettier, and tests use Vitest with React Testing Library. Styling uses Tailwind CSS (the brand colours are in `src/index.css`), and routing uses React Router.
 
 ## Adding or updating dependencies
 
 `node_modules` lives in a Docker volume so that your host files never shadow it. Rebuilding the image does not refresh that volume, so:
 
 - To add a package, run `docker compose run --rm web npm install <package>`. This updates `package.json` and `package-lock.json` in your working copy and installs into the volume.
+- Install packages through the container as shown, not with npm on the host, so the lockfile keeps the Linux packages the Docker images need. If your editor needs type information on the host, run `npm ci` there: it installs from the lockfile and never rewrites it.
 - After pulling changes that touch `package.json` or `package-lock.json`, reset the volume: `docker compose down -v`, then `docker compose up --build`.
 
 ## Production image
