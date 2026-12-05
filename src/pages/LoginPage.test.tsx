@@ -1,5 +1,6 @@
-import { fireEvent, screen } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import { configureFakeApi } from '../api/fakeApi'
 import { renderAt } from '../test/renderApp'
 
 function renderPage() {
@@ -41,39 +42,86 @@ describe('LoginPage', () => {
   })
 })
 
-describe('LoginPage is a static display', () => {
-  it('blocks form submission: no request, nothing in the URL', () => {
+function fill(label: string, value: string) {
+  fireEvent.change(screen.getByLabelText(label), { target: { value } })
+}
+
+function submit() {
+  fireEvent.click(screen.getByRole('button', { name: 'Log in' }))
+}
+
+function expectFieldError(label: string, message: string) {
+  const field = screen.getByLabelText(label)
+  expect(field).toHaveAttribute('aria-invalid', 'true')
+  const describedBy = field.getAttribute('aria-describedby') ?? ''
+  expect(document.getElementById(describedBy)).toHaveTextContent(message)
+}
+
+describe('LoginPage form', () => {
+  it('shows field errors on an empty submit, without calling the API', () => {
+    configureFakeApi({ delayMs: 50 })
+    renderPage()
+    submit()
+    expectFieldError('Email', 'Enter your email')
+    expectFieldError('Password', 'Enter your password')
+    expect(screen.getByRole('button', { name: 'Log in' })).toBeEnabled()
+  })
+
+  it('rejects an invalid email address', () => {
+    renderPage()
+    fill('Email', 'not-an-email')
+    fill('Password', 'secret')
+    submit()
+    expectFieldError('Email', 'Enter a valid email address')
+  })
+
+  it('shows a loading state, then success', async () => {
+    configureFakeApi({ delayMs: 50 })
+    renderPage()
+    fill('Email', 'jo@example.com')
+    fill('Password', 'secret')
+    submit()
+    expect(screen.getByRole('button', { name: 'Logging in…' })).toBeDisabled()
+    expect(
+      await screen.findByRole('heading', { name: "You're logged in" }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'Browse properties' }),
+    ).toHaveAttribute('href', '/')
+  })
+
+  it('shows the API error for wrong credentials and keeps the input', async () => {
+    renderPage()
+    fill('Email', 'jo@example.com')
+    fill('Password', 'wrong')
+    submit()
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Invalid email or password',
+    )
+    expect(screen.getByLabelText('Email')).toHaveValue('jo@example.com')
+  })
+
+  it('never sends a request or changes the URL', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch')
     const { container } = renderPage()
-    const before = window.location.href
-    fireEvent.change(screen.getByLabelText('Email'), {
-      target: { value: 'not-an-email' },
-    })
-    fireEvent.change(screen.getByLabelText('Password'), {
-      target: { value: 'secret' },
-    })
+    fill('Email', 'jo@example.com')
+    fill('Password', 'secret')
     const form = container.querySelector('form') as HTMLFormElement
     expect(form).toHaveAttribute('novalidate')
-    expect(fireEvent.submit(form)).toBe(false) // false means preventDefault ran
+    expect(fireEvent.submit(form)).toBe(false)
+    await screen.findByRole('heading', { name: "You're logged in" })
     expect(fetchSpy).not.toHaveBeenCalled()
-    expect(window.location.href).toBe(before)
-    expect(window.location.search).toBe('')
+    expect(screen.getByTestId('location')).toHaveTextContent(/^\/login$/)
   })
-  it('clicking Log in is prevented even with an invalid email', () => {
-    const seen: boolean[] = []
-    const onSubmit = (e: Event) => seen.push(e.defaultPrevented)
-    document.addEventListener('submit', onSubmit)
-    try {
-      renderPage()
-      fireEvent.change(screen.getByLabelText('Email'), {
-        target: { value: 'not-an-email' },
-      })
-      fireEvent.click(screen.getByRole('button', { name: 'Log in' }))
-    } finally {
-      document.removeEventListener('submit', onSubmit)
-    }
-    expect(seen).toEqual([true])
+
+  it('links to register', () => {
+    renderPage()
+    const main = screen.getByRole('main')
+    expect(
+      within(main).getByRole('link', { name: 'Register' }),
+    ).toHaveAttribute('href', '/register')
   })
+
   it('Forgot password? does nothing and leaves the URL alone', () => {
     renderPage()
     const link = screen.getByRole('link', { name: 'Forgot password?' })

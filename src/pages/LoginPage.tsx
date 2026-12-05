@@ -1,70 +1,119 @@
-import type { FormEvent, MouseEvent } from 'react'
+import { useState, type FormEvent, type MouseEvent } from 'react'
+import { Link } from 'react-router'
+import { ApiError, login, type User } from '../api'
+import {
+  AuthCard,
+  EMAIL_PATTERN,
+  FormAlert,
+  TextField,
+} from '../components/AuthCard'
+import { linkClass, primaryButton } from '../components/styles'
 
-const focusRing =
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink'
-const inputClass =
-  'h-11 w-full rounded-md border border-gray-500 bg-white px-3 text-base focus:border-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink'
+type Errors = { email?: string; password?: string }
 
-// Static display only: sign-in is not wired to the API yet.
-// Remove noValidate and these handlers when real sign-in lands.
-function blockSubmit(event: FormEvent<HTMLFormElement>) {
-  event.preventDefault()
+function validate(email: string, password: string): Errors {
+  const errors: Errors = {}
+  if (!email.trim()) errors.email = 'Enter your email'
+  else if (!EMAIL_PATTERN.test(email.trim()))
+    errors.email = 'Enter a valid email address'
+  if (!password) errors.password = 'Enter your password'
+  return errors
 }
 
+// No backend for password reset yet, so this link does nothing on purpose.
 function blockLink(event: MouseEvent<HTMLAnchorElement>) {
   event.preventDefault()
 }
 
 function LoginPage() {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [errors, setErrors] = useState<Errors>({})
+  const [formError, setFormError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+  const [user, setUser] = useState<User | null>(null)
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (submitting) return
+    const found = validate(email, password)
+    setErrors(found)
+    setFormError(null)
+    if (found.email || found.password) return
+    setSubmitting(true)
+    try {
+      setUser(await login(email.trim(), password))
+    } catch (err) {
+      setFormError(
+        err instanceof ApiError
+          ? err.message
+          : 'Something went wrong. Please try again.',
+      )
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  if (user) {
+    return (
+      <AuthCard>
+        <h1 className="text-2xl font-bold">You&apos;re logged in</h1>
+        <p className="mt-3 text-gray-700">
+          Welcome back, {user.name}. This is a preview: sign-in isn&apos;t
+          connected to the server yet.
+        </p>
+        <p className="mt-6">
+          <Link to="/" className={`${primaryButton} w-full`}>
+            Browse properties
+          </Link>
+        </p>
+      </AuthCard>
+    )
+  }
+
   return (
-    <div className="flex flex-1 items-center justify-center px-4 py-10 sm:py-16">
-      <form
-        noValidate
-        onSubmit={blockSubmit}
-        className="w-full max-w-sm space-y-5 rounded-xl bg-white p-6 shadow-lg shadow-ink/10 sm:p-8"
-      >
+    <AuthCard>
+      <form noValidate onSubmit={onSubmit} className="space-y-5">
         <h1 className="text-2xl font-bold">Log in</h1>
-        <div className="space-y-1.5">
-          <label htmlFor="login-email" className="block text-sm font-medium">
-            Email
-          </label>
-          <input
-            id="login-email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            className={inputClass}
-          />
-        </div>
-        <div className="space-y-1.5">
-          <label htmlFor="login-password" className="block text-sm font-medium">
-            Password
-          </label>
-          <input
-            id="login-password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            className={inputClass}
-          />
-        </div>
+        {formError && <FormAlert message={formError} />}
+        <TextField
+          id="login-email"
+          label="Email"
+          type="email"
+          autoComplete="email"
+          value={email}
+          error={errors.email}
+          onChange={setEmail}
+        />
+        <TextField
+          id="login-password"
+          label="Password"
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          error={errors.password}
+          onChange={setPassword}
+        />
         <button
           type="submit"
-          className={`h-11 w-full cursor-pointer rounded-md bg-brand font-semibold text-ink hover:brightness-95 ${focusRing}`}
+          disabled={submitting}
+          className={`${primaryButton} w-full`}
         >
-          Log in
+          {submitting ? 'Logging in…' : 'Log in'}
         </button>
         <p className="text-center text-sm">
-          <a
-            href="#"
-            onClick={blockLink}
-            className={`rounded-sm text-brand-text underline underline-offset-2 hover:no-underline ${focusRing}`}
-          >
+          <a href="#" onClick={blockLink} className={linkClass}>
             Forgot password?
           </a>
         </p>
+        <p className="border-t border-gray-200 pt-4 text-center text-sm text-gray-700">
+          No account?{' '}
+          <Link to="/register" className={linkClass}>
+            Register
+          </Link>
+        </p>
       </form>
-    </div>
+    </AuthCard>
   )
 }
 
