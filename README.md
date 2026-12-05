@@ -2,7 +2,27 @@
 
 The customer-facing frontend for Landchecker: search property listings (for sale or for rent) and save favourites to a watchlist. It is a Vite + React + TypeScript app that talks to the Rails API in `landchecker-api`.
 
-The app has three pages so far: `/` (a home placeholder), `/login` (a static login form: signing in does nothing yet, because the login backend is still in development) and a "Page not found" page for any other URL.
+## Pages
+
+| Address               | Page                                                                                                                                                                                                              |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                   | Explore: filter by listing type, property type, rooms and price (the discount price when there is one), sort, and page through results. Filters live in the address, so refresh, Back and shared links keep them. |
+| `/properties/:id`     | Property details, with add/remove from the watchlist                                                                                                                                                              |
+| `/watchlist`          | Saved properties, with remove and an empty state                                                                                                                                                                  |
+| `/login`, `/register` | Login and register forms with validation, loading and error states                                                                                                                                                |
+| anything else         | Page not found (also for an unknown property id)                                                                                                                                                                  |
+
+### Sample data for now
+
+The Rails API is still being built, so every page runs on sample data through a fake API in `src/api/`. Screens import only from `src/api`, so connecting the real API means replacing `src/api/fakeApi.ts` and nothing else. Nothing is sent over the network, and nothing is kept after a reload (the watchlist starts empty again, and logging in or registering only shows a confirmation).
+
+A few seconds after a page opens, the fake sends two live updates (a price drop and a status change), so the "Price dropped" and "Now under offer" badges can be seen. This is where ActionCable will plug in (`subscribeToPropertyUpdates`).
+
+To see the error states:
+
+- Log in with the password `wrong`: "Invalid email or password".
+- Register with the email `taken@example.com`: "Email has already been taken".
+- Add `?simulate=error` to any page's address (for example http://localhost:5173/?simulate=error): the page's data fails to load and shows "Try again".
 
 ## Prerequisites
 
