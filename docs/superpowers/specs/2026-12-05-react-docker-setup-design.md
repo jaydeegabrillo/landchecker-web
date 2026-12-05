@@ -128,3 +128,10 @@ landchecker-web/
 
 Exact package versions, ESLint and Prettier rule details, nginx caching and
 gzip settings, container healthcheck, and file layout inside `src/`.
+
+## Implementation notes
+
+- 2026-12-05, linter: the "ESLint (from the template)" call no longer matches
+  the template. create-vite 9.4.0's `react-ts` template ships oxlint with
+  TypeScript 7, and typescript-eslint only supports TypeScript below 6.1. The
+  build keeps the template's oxlint (`npm run lint`). Prettier is unchanged.
