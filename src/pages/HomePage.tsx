@@ -10,7 +10,12 @@ function HomePage() {
         API: <code>{apiUrl}</code>
       </p>
       <p>
-        <Link to="/login">Log in</Link>
+        <Link
+          to="/login"
+          className="text-brand-text underline underline-offset-2 hover:no-underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        >
+          Log in
+        </Link>
       </p>
     </PageShell>
   )

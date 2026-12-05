@@ -1,17 +1,14 @@
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+@import 'tailwindcss';
+
+@theme {
+  --color-ink: #231f23;
+  --color-page: #f7f6f5;
+  --color-brand: #ff5e38;
+  --color-brand-text: #c8421f;
 }
 
-body {
-  margin: 0;
-  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
-  line-height: 1.5;
-}
-
-main {
-  max-width: 40rem;
-  margin: 4rem auto;
-  padding: 0 1rem;
+@layer base {
+  body {
+    @apply bg-page text-ink;
+  }
 }
