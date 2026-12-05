@@ -134,6 +134,7 @@ describe('routes', () => {
       expect(
         screen.getByRole('link', { name: 'Back to Explore' }),
       ).toHaveAttribute('href', '/')
+      expect(screen.getByText('404')).toBeInTheDocument()
     },
   )
   it('makes no network request when it renders', () => {

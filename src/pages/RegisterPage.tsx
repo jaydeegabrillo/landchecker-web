@@ -93,8 +93,8 @@ function RegisterPage() {
   if (user) {
     return (
       <AuthCard>
-        <h1 className="text-2xl font-bold">Account created</h1>
-        <p className="mt-3 text-gray-700">
+        <h1 className="text-3xl font-bold tracking-tight">Account created</h1>
+        <p className="mt-3 text-muted">
           Thanks, {user.name}. This is a preview: accounts aren&apos;t saved to
           the server yet.
         </p>
@@ -110,7 +110,7 @@ function RegisterPage() {
   return (
     <AuthCard>
       <form noValidate onSubmit={onSubmit} className="space-y-5">
-        <h1 className="text-2xl font-bold">Create an account</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Create an account</h1>
         {formError && <FormAlert message={formError} />}
         <TextField
           id="register-name"
@@ -154,7 +154,7 @@ function RegisterPage() {
         >
           {submitting ? 'Creating account…' : 'Create account'}
         </button>
-        <p className="border-t border-gray-200 pt-4 text-center text-sm text-gray-700">
+        <p className="border-t border-line pt-4 text-center text-sm text-muted">
           Have an account?{' '}
           <Link to="/login" className={linkClass}>
             Log in

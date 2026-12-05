@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { ApiError, getProperty, type Property } from '../api'
-import { ListingTypeBadge, LiveBadge, StatusBadge } from '../components/Badges'
+import { ListingTypeBadge, LiveBadge } from '../components/Badges'
 import { ErrorMessage, Loading } from '../components/LoadState'
 import PriceTag from '../components/PriceTag'
-import { linkClass } from '../components/styles'
+import PropertyArt from '../components/PropertyArt'
+import { cardClass, focusRing } from '../components/styles'
 import WatchlistToggle from '../components/WatchlistToggle'
 import { listingTypeLabel, propertyTypeLabel, statusLabel } from '../lib/labels'
 import { useLiveProperty } from '../live/LiveUpdatesContext'
@@ -50,14 +51,17 @@ function PropertyDetailPage() {
   if (current.status === 'not_found') return <NotFoundPage />
 
   const back = (
-    <Link to={backTarget(location.state)} className={linkClass}>
-      Back to results
+    <Link
+      to={backTarget(location.state)}
+      className={`inline-flex items-center gap-1.5 rounded-sm font-medium text-brand-text hover:underline ${focusRing}`}
+    >
+      <span aria-hidden="true">‹</span> Back to results
     </Link>
   )
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-8">
-      <p className="mb-6 text-sm">{back}</p>
+    <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-8 sm:py-10">
+      <p className="mb-6 text-[15px]">{back}</p>
       {current.status === 'loading' ? (
         <Loading label="Loading property…" />
       ) : current.status === 'error' ? (
@@ -81,33 +85,54 @@ function Details({ property }: { property: Property }) {
     ['Status', statusLabel[p.status]],
   ]
   return (
-    <article className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-      <div>
-        <div className="mb-3 flex flex-wrap items-center gap-2">
+    <article>
+      <div
+        data-testid="property-art"
+        className="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-3xl bg-linear-160 from-tint to-tint-2 sm:aspect-[16/7]"
+      >
+        <PropertyArt
+          type={p.property_type}
+          className="w-[46%] max-w-[360px] sm:w-[28%]"
+        />
+        <div className="absolute top-4 left-4 flex flex-wrap gap-1.5 sm:top-5 sm:left-5">
           <ListingTypeBadge type={p.listing_type} />
-          <StatusBadge status={p.status} />
           {change && <LiveBadge text={change} />}
         </div>
-        <h1 className="text-3xl leading-tight font-bold">{p.title}</h1>
-        <p className="mt-2 text-gray-700">
-          {p.address.street}, {p.address.suburb} {p.address.state}{' '}
-          {p.address.postcode}
-        </p>
-        <h2 className="mt-8 mb-2 text-lg font-semibold">About this property</h2>
-        <p className="leading-relaxed">{p.description}</p>
       </div>
-      <aside className="h-fit space-y-5 rounded-xl bg-white p-6 shadow-sm ring-1 ring-black/5">
-        <PriceTag property={p} size="lg" />
-        <ul aria-label="Property facts" className="divide-y divide-gray-200">
-          {facts.map(([label, value]) => (
-            <li key={label} className="flex justify-between py-2 text-sm">
-              <span className="text-gray-700">{label}</span>
-              <span className="font-semibold">{value}</span>
-            </li>
-          ))}
-        </ul>
-        <WatchlistToggle property={p} variant="button" />
-      </aside>
+      <div className="mt-8 grid gap-8 sm:mt-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
+        <div>
+          <h1 className="text-3xl leading-tight font-bold tracking-tight sm:text-[40px]">
+            {p.title}
+          </h1>
+          <p className="mt-3 text-lg text-muted">
+            {p.address.street}, {p.address.suburb} {p.address.state}{' '}
+            {p.address.postcode}
+          </p>
+          <h2 className="mt-10 mb-3 text-xl font-semibold">
+            About this property
+          </h2>
+          <p className="max-w-prose text-[17px] leading-relaxed">
+            {p.description}
+          </p>
+        </div>
+        <aside className={`${cardClass} h-fit space-y-6 p-6 sm:p-7`}>
+          <PriceTag property={p} size="lg" />
+          <ul aria-label="Property facts" className="divide-y divide-line">
+            {facts.map(([label, value]) => (
+              <li
+                key={label}
+                className="flex justify-between py-2.5 text-[15px]"
+              >
+                <span className="text-muted">{label}</span>
+                <span className="font-semibold">{value}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="[&>button]:w-full">
+            <WatchlistToggle property={p} variant="button" />
+          </div>
+        </aside>
+      </div>
     </article>
   )
 }

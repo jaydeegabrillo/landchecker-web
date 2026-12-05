@@ -6,6 +6,17 @@ import { renderAt } from '../test/renderApp'
 const TITLE = 'Character terrace in a leafy street'
 
 describe('PropertyDetailPage', () => {
+  it('shows decorative property art above the title', async () => {
+    renderAt('/properties/3')
+    const title = await screen.findByRole('heading', { level: 1, name: TITLE })
+    const art = document.querySelector('[data-testid="property-art"] svg')
+    expect(art).not.toBeNull()
+    expect(art?.getAttribute('aria-hidden')).toBe('true')
+    expect(
+      art!.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
   it('shows the full details of a property', async () => {
     renderAt('/properties/3')
     expect(screen.getByRole('status')).toHaveTextContent('Loading property…')

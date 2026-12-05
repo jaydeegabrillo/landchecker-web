@@ -57,8 +57,10 @@ function LoginPage() {
   if (user) {
     return (
       <AuthCard>
-        <h1 className="text-2xl font-bold">You&apos;re logged in</h1>
-        <p className="mt-3 text-gray-700">
+        <h1 className="text-3xl font-bold tracking-tight">
+          You&apos;re logged in
+        </h1>
+        <p className="mt-3 text-muted">
           Welcome back, {user.name}. This is a preview: sign-in isn&apos;t
           connected to the server yet.
         </p>
@@ -74,7 +76,7 @@ function LoginPage() {
   return (
     <AuthCard>
       <form noValidate onSubmit={onSubmit} className="space-y-5">
-        <h1 className="text-2xl font-bold">Log in</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Log in</h1>
         {formError && <FormAlert message={formError} />}
         <TextField
           id="login-email"
@@ -106,7 +108,7 @@ function LoginPage() {
             Forgot password?
           </a>
         </p>
-        <p className="border-t border-gray-200 pt-4 text-center text-sm text-gray-700">
+        <p className="border-t border-line pt-4 text-center text-sm text-muted">
           No account?{' '}
           <Link to="/register" className={linkClass}>
             Register

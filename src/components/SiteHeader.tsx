@@ -48,7 +48,7 @@ function SiteHeader() {
                 <span className="sr-only min-[400px]:not-sr-only">
                   Watchlist
                 </span>
-                <span className="min-w-5 rounded-full bg-brand-text px-1.5 text-center text-xs leading-5 font-bold text-white">
+                <span className="inline-block min-w-5 rounded-full bg-brand-text px-1.5 text-center text-xs leading-5 font-bold text-white">
                   {count}
                 </span>
               </NavLink>

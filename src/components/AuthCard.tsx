@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react'
 import { inputClass } from './styles'
 
-/** The layout C card: white, centred on the light page. */
+/** The layout C card: white, centred on a soft orange band. */
 export function AuthCard({ children }: { children: ReactNode }) {
   return (
-    <div className="flex flex-1 items-center justify-center px-4 py-10 sm:py-16">
-      <div className="w-full max-w-sm rounded-xl bg-white p-6 shadow-lg shadow-ink/10 sm:p-8">
+    <div className="flex flex-1 items-center justify-center bg-linear-to-b from-tint to-white px-4 py-12 sm:py-20">
+      <div className="w-full max-w-md rounded-3xl border border-line bg-white p-6 shadow-[0_20px_50px_rgba(255,94,56,0.12)] sm:p-9">
         {children}
       </div>
     </div>
@@ -44,10 +44,10 @@ export function TextField({
         onChange={(e) => onChange(e.target.value)}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
-        className={`${inputClass} ${error ? 'border-red-700' : ''}`}
+        className={`${inputClass} ${error ? 'border-brand-text' : ''}`}
       />
       {error && (
-        <p id={errorId} className="text-sm text-red-700">
+        <p id={errorId} className="text-sm text-brand-text">
           {error}
         </p>
       )}
@@ -59,7 +59,7 @@ export function FormAlert({ message }: { message: string }) {
   return (
     <p
       role="alert"
-      className="rounded-md border border-red-700 bg-red-50 px-3 py-2 text-sm text-red-800"
+      className="rounded-xl border border-brand-text bg-tint px-4 py-3 text-sm font-medium text-brand-text"
     >
       {message}
     </p>

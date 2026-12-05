@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router'
 import { ErrorMessage, Loading } from '../components/LoadState'
+import PropertyArt from '../components/PropertyArt'
 import PropertyCard from '../components/PropertyCard'
 import { primaryButton } from '../components/styles'
 import { useWatchlist } from '../watchlist/WatchlistContext'
@@ -14,11 +15,11 @@ function WatchlistPage() {
   }, [reload])
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8">
-      <h1 className="mb-6 text-3xl font-bold">
+    <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-8 sm:py-14">
+      <h1 className="mb-8 text-3xl font-bold tracking-tight sm:text-[38px]">
         Watchlist
         {status === 'ready' && count > 0 && (
-          <span className="ml-2 text-lg font-medium text-gray-700">
+          <span className="ml-3 text-lg font-medium text-muted">
             ({count} saved)
           </span>
         )}
@@ -31,9 +32,10 @@ function WatchlistPage() {
           onRetry={() => void reload()}
         />
       ) : count === 0 ? (
-        <div className="rounded-xl bg-white px-6 py-12 text-center shadow-sm ring-1 ring-black/5">
-          <p className="text-lg font-semibold">No saved properties yet</p>
-          <p className="mt-2 mb-6 text-gray-700">
+        <div className="mx-auto max-w-xl rounded-3xl border border-line bg-linear-160 from-tint to-tint-2 px-6 py-12 text-center sm:py-14">
+          <PropertyArt type="house" className="mx-auto mb-6 w-32" />
+          <p className="text-xl font-semibold">No saved properties yet</p>
+          <p className="mx-auto mt-2 mb-7 max-w-sm text-muted">
             Tap the heart on any property to keep an eye on it here. Price and
             status changes show up live.
           </p>
@@ -42,7 +44,7 @@ function WatchlistPage() {
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-[26px] sm:grid-cols-2 lg:grid-cols-3">
           {items.map((p) => (
             <PropertyCard key={p.id} property={p} from="/watchlist" />
           ))}
