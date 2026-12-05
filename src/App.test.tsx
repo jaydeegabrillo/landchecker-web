@@ -24,17 +24,18 @@ describe('routes', () => {
       '/login',
     )
   })
-  it('/login shows the login stub with a link home', () => {
+  it('/login shows the login form with the logo linking home', () => {
     renderAt('/login')
     expect(screen.getByRole('heading', { name: 'Log in' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute(
+    expect(screen.getByLabelText('Email')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Landchecker' })).toHaveAttribute(
       'href',
       '/',
     )
   })
-  it('/login/ with a trailing slash also shows the login stub', () => {
+  it('/login/ with a trailing slash also shows the login form', () => {
     renderAt('/login/')
-    expect(screen.getByRole('heading', { name: 'Log in' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Email')).toBeInTheDocument()
   })
   it.each(['/nope', '/login/extra', '/a/b/c'])(
     '%s shows Page not found with a link home',
@@ -52,11 +53,11 @@ describe('routes', () => {
 })
 
 describe('navigation', () => {
-  it('Log in on the home page opens the login stub, and Home goes back', () => {
+  it('Log in on the home page opens the login form, and the logo goes back', () => {
     renderAt('/')
     fireEvent.click(screen.getByRole('link', { name: 'Log in' }))
-    expect(screen.getByRole('heading', { name: 'Log in' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('link', { name: 'Home' }))
+    expect(screen.getByLabelText('Email')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('link', { name: 'Landchecker' }))
     expect(
       screen.getByRole('heading', { name: 'Landchecker' }),
     ).toBeInTheDocument()
