@@ -562,6 +562,8 @@ export const sampleProperties: Property[] = rows.map(
       longitude: null,
       images,
       cover_image_url: images[0]?.url ?? PLACEHOLDER_IMAGE,
+      // No coordinates here, so the API's link searches the address.
+      map_url: `https://www.google.com/maps/search/?${new URLSearchParams({ api: '1', query: `${street}, ${suburb}` })}`,
       created_at: daysBefore(daysAgo),
       updated_at: daysBefore(daysAgo),
     }

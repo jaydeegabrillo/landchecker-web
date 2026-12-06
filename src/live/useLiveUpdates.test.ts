@@ -18,6 +18,7 @@ const p: Property = {
   longitude: null,
   images: [],
   cover_image_url: 'https://img.example.com/none.png',
+  map_url: 'https://www.google.com/maps/search/?api=1&query=1+A+St%2C+Richmond',
   created_at: '2026-11-01T00:00:00Z',
   updated_at: '2026-11-01T00:00:00Z',
 }
