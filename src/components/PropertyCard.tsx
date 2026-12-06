@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Link } from 'react-router'
 import type { Property } from '../api'
 import { propertyTypeLabel, roomsText } from '../lib/labels'
@@ -67,4 +68,6 @@ function PropertyCard({
   )
 }
 
-export default PropertyCard
+// Memoised: a card re-renders only when its own property or props change, not
+// when the list around it does (another page loading, the filters opening).
+export default memo(PropertyCard)

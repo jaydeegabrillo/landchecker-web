@@ -32,7 +32,7 @@ function QuickSearch() {
     if (type) filters.property_type = type
     navigate({
       pathname: '/properties',
-      search: buildExploreSearch(filters, 'newest', 1),
+      search: buildExploreSearch(filters, 'newest'),
     })
   }
 

@@ -24,7 +24,6 @@ function wholeNumber(value: string | null, min: number): number | undefined {
 export interface ExploreState {
   filters: Filters
   sort: Sort
-  page: number
 }
 
 /** Reads the explore page's state from the URL; invalid values mean "any". */
@@ -43,16 +42,11 @@ export function parseExploreParams(params: URLSearchParams): ExploreState {
   return {
     filters,
     sort: oneOf(params.get('sort'), SORTS) ?? 'newest',
-    page: wholeNumber(params.get('page'), 1) ?? 1,
   }
 }
 
 /** Builds the query string, leaving out defaults ('' when all are default). */
-export function buildExploreSearch(
-  filters: Filters,
-  sort: Sort,
-  page: number,
-): string {
+export function buildExploreSearch(filters: Filters, sort: Sort): string {
   const params = new URLSearchParams()
   if (filters.listing_type) params.set('listing_type', filters.listing_type)
   if (filters.property_type) params.set('property_type', filters.property_type)
@@ -63,7 +57,6 @@ export function buildExploreSearch(
   if (filters.max_price !== undefined)
     params.set('max_price', String(filters.max_price))
   if (sort !== 'newest') params.set('sort', sort)
-  if (page > 1) params.set('page', String(page))
   const text = params.toString()
   return text ? `?${text}` : ''
 }

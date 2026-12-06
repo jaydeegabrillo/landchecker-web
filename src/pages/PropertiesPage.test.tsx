@@ -1,11 +1,20 @@
 import { act, fireEvent, screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
-import { failBackend, pushPropertyUpdate } from '../test/fakeBackend'
+import { describe, expect, it, vi } from 'vitest'
+import {
+  failBackend,
+  listingRequestCount,
+  pushPropertyUpdate,
+  recoverBackend,
+} from '../test/fakeBackend'
+import {
+  FakeIntersectionObserver,
+  scrollToEnd,
+} from '../test/fakeIntersectionObserver'
 import { logInAsJane } from '../test/session'
 import { renderAt } from '../test/renderApp'
 
 async function cards() {
-  await screen.findByText(/^Showing \d+–\d+ of \d+$/)
+  await screen.findByText(/^Showing \d+ of \d+$/)
   return screen.queryAllByRole('article')
 }
 
@@ -75,7 +84,7 @@ describe('Properties page layout', () => {
     fireEvent.click(
       within(sidebar).getByRole('button', { name: 'Clear filters' }),
     )
-    expect(await screen.findByText('Showing 1–9 of 30')).toBeInTheDocument()
+    expect(await screen.findByText('Showing 9 of 30')).toBeInTheDocument()
     expect(location()).toBe('/properties?sort=price_asc')
     expect(
       screen.queryByRole('button', { name: 'Clear filters' }),
@@ -94,7 +103,7 @@ describe('PropertiesPage', () => {
     renderAt('/properties')
     expect(screen.getByRole('status')).toHaveTextContent('Loading properties…')
     expect(await cards()).toHaveLength(9)
-    expect(screen.getByText('Showing 1–9 of 30')).toBeInTheDocument()
+    expect(screen.getByText('Showing 9 of 30')).toBeInTheDocument()
   })
 
   it('shows the details on a card, with the discount and original price', async () => {
@@ -129,11 +138,11 @@ describe('PropertiesPage', () => {
     expect(location()).toBe('/properties?listing_type=rent')
   })
 
-  it('reads filters and page from the URL', async () => {
+  it('reads filters from the URL, starting at the top even with an old page number', async () => {
     renderAt('/properties?listing_type=rent&page=2')
     const all = await cards()
-    expect(all).toHaveLength(7)
-    expect(screen.getByText('Showing 10–16 of 16')).toBeInTheDocument()
+    expect(all).toHaveLength(9)
+    expect(screen.getByText('Showing 9 of 16')).toBeInTheDocument()
     for (const c of all)
       expect(within(c).getByText('For rent')).toBeInTheDocument()
   })
@@ -269,40 +278,153 @@ describe('PropertiesPage', () => {
     fireEvent.change(screen.getByLabelText('Sort by'), {
       target: { value: 'price_asc' },
     })
-    await screen.findByText('Showing 1–9 of 30')
+    await screen.findByText('Showing 9 of 30')
     const prices = (await cards()).map(priceOf)
     expect(prices).toEqual([...prices].sort((a, b) => a - b))
     expect(location()).toBe('/properties?sort=price_asc')
   })
 
-  it('paginates, marking the current page', async () => {
+  it('has no page numbers', async () => {
     renderAt('/properties')
     await cards()
-    const nav = screen.getByRole('navigation', { name: 'Pagination' })
-    expect(within(nav).getByRole('link', { name: '1' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    )
-    fireEvent.click(within(nav).getByRole('link', { name: 'Next' }))
-    expect(location()).toBe('/properties?page=2')
-    await cards()
     expect(
-      within(screen.getByRole('navigation', { name: 'Pagination' })).getByRole(
-        'link',
-        { name: '2' },
-      ),
-    ).toHaveAttribute('aria-current', 'page')
+      screen.queryByRole('navigation', { name: 'Pagination' }),
+    ).not.toBeInTheDocument()
   })
 
-  it('shows the last page for a page number past the end', async () => {
-    renderAt('/properties?page=99')
-    expect(await cards()).toHaveLength(3)
-    expect(
-      within(screen.getByRole('navigation', { name: 'Pagination' })).getByRole(
-        'link',
-        { name: '4' },
-      ),
-    ).toHaveAttribute('aria-current', 'page')
+  describe('infinite scroll', () => {
+    it('loads the next 9 when the end of the list scrolls into view', async () => {
+      renderAt('/properties')
+      const first = await cards()
+      expect(first).toHaveLength(9)
+      await scrollToEnd()
+      expect(screen.getByRole('status')).toHaveTextContent(
+        'Loading more properties…',
+      )
+      expect(await screen.findByText('Showing 18 of 30')).toBeInTheDocument()
+      const all = screen.getAllByRole('article')
+      expect(all).toHaveLength(18)
+      // The first 9 stay where they were, and the address does not change.
+      expect(all.slice(0, 9)).toEqual(first)
+      expect(location()).toBe('/properties')
+    })
+
+    it('keeps loading while the end stays in view, then says it is done', async () => {
+      renderAt('/properties')
+      await cards()
+      act(() => FakeIntersectionObserver.keepInView())
+      // Four pages, one after another: allow for a slow run.
+      expect(
+        await screen.findByText('Showing 30 of 30', {}, { timeout: 5000 }),
+      ).toBeInTheDocument()
+      expect(screen.getAllByRole('article')).toHaveLength(30)
+      expect(screen.getByText("That's all 30 properties.")).toBeInTheDocument()
+      expect(
+        screen.queryByText('Loading more properties…'),
+      ).not.toBeInTheDocument()
+    })
+
+    it('offers a retry when the next page fails to load', async () => {
+      renderAt('/properties')
+      await cards()
+      failBackend()
+      await scrollToEnd()
+      const alert = await screen.findByRole('alert')
+      expect(alert).toHaveTextContent("We couldn't load more properties.")
+      // What was already loaded stays on screen.
+      expect(screen.getAllByRole('article')).toHaveLength(9)
+      recoverBackend()
+      fireEvent.click(within(alert).getByRole('button', { name: 'Try again' }))
+      expect(await screen.findByText('Showing 18 of 30')).toBeInTheDocument()
+    })
+
+    it('starts again from the top when the filters change', async () => {
+      renderAt('/properties')
+      await cards()
+      await scrollToEnd()
+      await screen.findByText('Showing 18 of 30')
+      fireEvent.change(screen.getByLabelText('Listing type'), {
+        target: { value: 'rent' },
+      })
+      expect(await screen.findByText('Showing 9 of 16')).toBeInTheDocument()
+      expect(screen.getAllByRole('article')).toHaveLength(9)
+    })
+
+    it('brings back the loaded results and scroll position on Back to results', async () => {
+      const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+      renderAt('/properties')
+      await cards()
+      await scrollToEnd()
+      await screen.findByText('Showing 18 of 30')
+      const twelfth = screen.getAllByRole('article')[11]
+      Object.defineProperty(window, 'scrollY', {
+        value: 1200,
+        configurable: true,
+      })
+      try {
+        fireEvent.click(
+          within(twelfth).getByRole('heading').querySelector('a')!,
+        )
+        fireEvent.click(
+          await screen.findByRole('link', { name: /Back to results/ }),
+        )
+      } finally {
+        // Back to jsdom's own value.
+        delete (window as { scrollY?: number }).scrollY
+      }
+      expect(screen.getByText('Showing 18 of 30')).toBeInTheDocument()
+      expect(screen.getAllByRole('article')).toHaveLength(18)
+      expect(scrollTo).toHaveBeenCalledWith(0, 1200)
+    })
+  })
+
+  describe('remembered searches', () => {
+    const listingType = (value: string) =>
+      fireEvent.change(screen.getByLabelText('Listing type'), {
+        target: { value },
+      })
+
+    it('shows a search seen before straight away, without asking the API again', async () => {
+      renderAt('/properties')
+      await screen.findByText('Showing 9 of 30')
+      listingType('rent')
+      await screen.findByText('Showing 9 of 16')
+      const asked = listingRequestCount()
+
+      listingType('')
+      expect(screen.getByText('Showing 9 of 30')).toBeInTheDocument()
+      expect(screen.queryByText('Loading properties…')).not.toBeInTheDocument()
+      expect(listingRequestCount()).toBe(asked)
+    })
+
+    it('keeps the pages already scrolled through', async () => {
+      renderAt('/properties')
+      await screen.findByText('Showing 9 of 30')
+      await scrollToEnd()
+      await screen.findByText('Showing 18 of 30')
+      listingType('rent')
+      await screen.findByText('Showing 9 of 16')
+
+      listingType('')
+      expect(screen.getByText('Showing 18 of 30')).toBeInTheDocument()
+      expect(screen.getAllByRole('article')).toHaveLength(18)
+    })
+
+    it('asks the API again once a remembered search is 5 minutes old', async () => {
+      const start = Date.now()
+      const now = vi.spyOn(Date, 'now').mockReturnValue(start)
+      renderAt('/properties')
+      await screen.findByText('Showing 9 of 30')
+      listingType('rent')
+      await screen.findByText('Showing 9 of 16')
+      const asked = listingRequestCount()
+
+      now.mockReturnValue(start + 5 * 60_000 + 1)
+      listingType('')
+      expect(screen.getByText('Loading properties…')).toBeInTheDocument()
+      await screen.findByText('Showing 9 of 30')
+      expect(listingRequestCount()).toBe(asked + 1)
+    })
   })
 
   it('shows an empty state with a way to clear filters', async () => {
@@ -314,7 +436,7 @@ describe('PropertiesPage', () => {
       name: 'Clear filters',
     })
     fireEvent.click(clearButtons[clearButtons.length - 1])
-    expect(await screen.findByText('Showing 1–9 of 30')).toBeInTheDocument()
+    expect(await screen.findByText('Showing 9 of 30')).toBeInTheDocument()
     expect(location()).toBe('/properties')
   })
 

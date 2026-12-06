@@ -64,6 +64,8 @@ function PropertyDetailPage() {
   const back = (
     <Link
       to={backTo}
+      // The listings page uses this to show the results as they were left.
+      state={{ restoreResults: true }}
       className={`inline-flex items-center gap-1.5 rounded-sm font-medium text-brand-text hover:underline ${focusRing}`}
     >
       <span aria-hidden="true">‹</span> {backLabel(backTo)}

@@ -1,14 +1,16 @@
 import { Route, Routes } from 'react-router'
 import { AuthProvider } from './auth/AuthContext'
 import Layout from './components/Layout'
-import AccountPage from './pages/AccountPage'
-import HomePage from './pages/HomePage'
-import LoginPage from './pages/LoginPage'
-import NotFoundPage from './pages/NotFoundPage'
-import PropertiesPage from './pages/PropertiesPage'
-import PropertyDetailPage from './pages/PropertyDetailPage'
-import RegisterPage from './pages/RegisterPage'
-import WatchlistPage from './pages/WatchlistPage'
+import {
+  AccountPage,
+  HomePage,
+  LoginPage,
+  NotFoundPage,
+  PropertiesPage,
+  PropertyDetailPage,
+  RegisterPage,
+  WatchlistPage,
+} from './pages'
 import { LiveUpdatesProvider } from './live/LiveUpdatesContext'
 import { WatchlistProvider } from './watchlist/WatchlistContext'
 

@@ -1,23 +1,52 @@
 import {
   createContext,
-  useCallback,
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from 'react'
 import type { Property, PropertyUpdate } from '../api'
 import { connectCable } from '../auth/cable'
 import { applyUpdate, describeUpdate } from './useLiveUpdates'
 
-interface LiveValue {
-  updates: Map<number, PropertyUpdate>
-  baselineFor(p: Property): Property
+/**
+ * The live changes, kept outside React state. Each property's card subscribes
+ * to its own entry, so a change re-renders that card and no other.
+ */
+class LiveStore {
+  private updates = new Map<number, PropertyUpdate>()
+  private baselines = new Map<number, Property>()
+  private listeners = new Set<() => void>()
+
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener)
+    return () => {
+      this.listeners.delete(listener)
+    }
+  }
+
+  get(id: number): PropertyUpdate | undefined {
+    return this.updates.get(id)
+  }
+
+  apply(u: PropertyUpdate) {
+    // A new object for the changed property only; the rest keep theirs.
+    this.updates.set(u.id, { ...this.updates.get(u.id), ...u })
+    for (const listener of this.listeners) listener()
+  }
+
+  /** The property as the user first saw it, to describe what changed since. */
+  baselineFor(p: Property): Property {
+    const seen = this.baselines.get(p.id)
+    if (seen) return seen
+    this.baselines.set(p.id, p)
+    return p
+  }
 }
 
-const LiveUpdatesContext = createContext<LiveValue | null>(null)
+const LiveUpdatesContext = createContext<LiveStore | null>(null)
 
 /**
  * One live-update subscription for the whole session: the API's public
@@ -27,10 +56,7 @@ const LiveUpdatesContext = createContext<LiveValue | null>(null)
  * fetch returns the already-changed data.
  */
 export function LiveUpdatesProvider({ children }: { children: ReactNode }) {
-  const [updates, setUpdates] = useState(
-    () => new Map<number, PropertyUpdate>(),
-  )
-  const baselines = useRef(new Map<number, Property>())
+  const [store] = useState(() => new LiveStore())
 
   useEffect(
     () =>
@@ -38,31 +64,15 @@ export function LiveUpdatesProvider({ children }: { children: ReactNode }) {
         channels: {
           PropertyUpdatesChannel: (m) => {
             if (typeof (m as PropertyUpdate)?.id !== 'number') return
-            const u = m as PropertyUpdate
-            setUpdates((prev) => {
-              const next = new Map(prev)
-              next.set(u.id, { ...prev.get(u.id), ...u })
-              return next
-            })
+            store.apply(m as PropertyUpdate)
           },
         },
       }),
-    [],
+    [store],
   )
 
-  const baselineFor = useCallback((p: Property) => {
-    const seen = baselines.current.get(p.id)
-    if (seen) return seen
-    baselines.current.set(p.id, p)
-    return p
-  }, [])
-
-  const value = useMemo(
-    () => ({ updates, baselineFor }),
-    [updates, baselineFor],
-  )
   return (
-    <LiveUpdatesContext.Provider value={value}>
+    <LiveUpdatesContext.Provider value={store}>
       {children}
     </LiveUpdatesContext.Provider>
   )
@@ -74,12 +84,15 @@ export function useLiveProperty(p: Property): {
   shown: Property
   change: string | null
 } {
-  const value = useContext(LiveUpdatesContext)
-  if (!value) throw new Error('useLiveProperty needs a LiveUpdatesProvider')
-  const baseline = value.baselineFor(p)
-  const u = value.updates.get(p.id)
-  return {
-    shown: applyUpdate(p, u),
-    change: u ? describeUpdate(baseline, u) : null,
-  }
+  const store = useContext(LiveUpdatesContext)
+  if (!store) throw new Error('useLiveProperty needs a LiveUpdatesProvider')
+  const u = useSyncExternalStore(store.subscribe, () => store.get(p.id))
+  const baseline = store.baselineFor(p)
+  return useMemo(
+    () => ({
+      shown: applyUpdate(p, u),
+      change: u ? describeUpdate(baseline, u) : null,
+    }),
+    [p, u, baseline],
+  )
 }

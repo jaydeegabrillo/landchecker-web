@@ -20,18 +20,30 @@ let store: Property[] = []
 let watchlist: WatchlistItem[] = []
 let nextItemId = 1
 let failing = false
+let listingRequests = 0
 
 export function resetBackend() {
   store = structuredClone(sampleProperties)
   watchlist = []
   nextItemId = 1
   failing = false
+  listingRequests = 0
 }
 resetBackend()
+
+/** How many times GET /properties (the search) has been asked for. */
+export function listingRequestCount() {
+  return listingRequests
+}
 
 /** Every listing and watchlist request fails with a 500 from now on. */
 export function failBackend() {
   failing = true
+}
+
+/** Requests work again after failBackend. */
+export function recoverBackend() {
+  failing = false
 }
 
 /** Saves a property to the logged-in person's watchlist, as if done earlier. */
@@ -87,6 +99,7 @@ const comparators: Record<Sort, (a: Property, b: Property) => number> = {
 }
 
 function listProperties(q: URLSearchParams): Reply {
+  listingRequests++
   const num = (name: string) => (q.has(name) ? Number(q.get(name)) : undefined)
   const minRooms = num('min_rooms')
   const minPrice = num('min_price')

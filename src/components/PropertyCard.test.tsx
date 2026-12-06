@@ -65,16 +65,3 @@ describe('PropertyCard', () => {
     expect(within(card).getByRole('link')).not.toContainElement(heart)
   })
 })
-
-describe('Pagination', () => {
-  it('names the Previous and Next links on page 2', async () => {
-    renderAt('/properties?page=2')
-    const nav = await screen.findByRole('navigation', { name: 'Pagination' })
-    expect(within(nav).getByRole('link', { name: 'Previous' })).toBeVisible()
-    expect(within(nav).getByRole('link', { name: 'Next' })).toBeVisible()
-    expect(within(nav).getByRole('link', { name: '2' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    )
-  })
-})
