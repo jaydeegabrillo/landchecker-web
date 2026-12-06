@@ -17,7 +17,11 @@ describe('authApi', () => {
       jane,
     )
     expect(calls[0].body).toEqual({
-      user: { name: 'Jane Doe', email: 'jane@example.com', password: 'secret123' },
+      user: {
+        name: 'Jane Doe',
+        email: 'jane@example.com',
+        password: 'secret123',
+      },
     })
     expect(calls[0].headers.get('Content-Type')).toBe('application/json')
     expect(calls[0].headers.get('Authorization')).toBeNull()
@@ -79,7 +83,9 @@ describe('authApi', () => {
   })
 
   it('reports an unreachable server as a network error', async () => {
-    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('fetch failed'))
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(
+      new TypeError('fetch failed'),
+    )
     const err = await logIn('a@b.co', 'x').catch((e) => e)
     expect(err).toBeInstanceOf(ApiError)
     expect(err.code).toBe('network')

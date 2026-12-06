@@ -12,7 +12,6 @@ import {
   type Property,
   type PropertyUpdate,
   type Sort,
-  type User,
 } from './types'
 import { effectivePrice } from '../lib/price'
 
@@ -39,7 +38,6 @@ let delayMs = DEFAULT_DELAY_MS
 let schedule = DEFAULT_SCHEDULE
 let store: Property[] = cloneSample()
 let watchlist: number[] = []
-let nextUserId = 1
 const subscribers = new Set<(u: PropertyUpdate) => void>()
 
 function cloneSample(): Property[] {
@@ -61,7 +59,6 @@ export function resetFakeApi() {
   schedule = DEFAULT_SCHEDULE
   store = cloneSample()
   watchlist = []
-  nextUserId = 1
   subscribers.clear()
 }
 
@@ -166,31 +163,6 @@ export function addToWatchlist(id: number): Promise<void> {
 export function removeFromWatchlist(id: number): Promise<void> {
   return respond(() => {
     watchlist = watchlist.filter((x) => x !== id)
-  })
-}
-
-export function login(email: string, password: string): Promise<User> {
-  return respond(() => {
-    if (password === 'wrong') {
-      throw new ApiError('invalid_credentials', 'Invalid email or password')
-    }
-    return { id: nextUserId++, name: email.split('@')[0], email }
-  })
-}
-
-export function register(
-  name: string,
-  email: string,
-  password: string,
-): Promise<User> {
-  void password
-  return respond(() => {
-    if (email.trim().toLowerCase() === 'taken@example.com') {
-      throw new ApiError('validation_failed', 'Validation failed', {
-        email: ['has already been taken'],
-      })
-    }
-    return { id: nextUserId++, name, email }
   })
 }
 

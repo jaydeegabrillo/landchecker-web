@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router'
-import { ApiError, register, type User } from '../api'
+import { Link, useNavigate } from 'react-router'
+import { useAuth } from '../auth/AuthContext'
+import { errorMessage, fieldErrors } from '../auth/messages'
 import {
   AuthCard,
   EMAIL_PATTERN,
@@ -12,7 +13,7 @@ import { linkClass, primaryButton } from '../components/styles'
 type Field = 'name' | 'email' | 'password' | 'confirm'
 type Errors = Partial<Record<Field, string>>
 
-const fieldLabel: Record<string, string> = {
+const fieldLabel: Partial<Record<Field, string>> = {
   name: 'Name',
   email: 'Email',
   password: 'Password',
@@ -34,18 +35,9 @@ function validate(v: Record<Field, string>): Errors {
   return errors
 }
 
-/** Turns the API's per-field messages into "Email has already been taken". */
-function fieldErrorsFrom(err: ApiError): Errors {
-  const errors: Errors = {}
-  for (const [key, messages] of Object.entries(err.details)) {
-    if (key in fieldLabel && messages.length > 0) {
-      errors[key as Field] = `${fieldLabel[key]} ${messages[0]}`
-    }
-  }
-  return errors
-}
-
 function RegisterPage() {
+  const auth = useAuth()
+  const navigate = useNavigate()
   const [values, setValues] = useState<Record<Field, string>>({
     name: '',
     email: '',
@@ -55,7 +47,6 @@ function RegisterPage() {
   const [errors, setErrors] = useState<Errors>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
-  const [user, setUser] = useState<User | null>(null)
 
   const set = (field: Field) => (value: string) =>
     setValues((v) => ({ ...v, [field]: value }))
@@ -69,42 +60,23 @@ function RegisterPage() {
     if (Object.keys(found).length > 0) return
     setSubmitting(true)
     try {
-      setUser(
-        await register(
-          values.name.trim(),
-          values.email.trim(),
-          values.password,
-        ),
+      const result = await auth.register(
+        values.name.trim(),
+        values.email.trim(),
+        values.password,
       )
-    } catch (err) {
-      const fieldErrors = err instanceof ApiError ? fieldErrorsFrom(err) : {}
-      if (Object.keys(fieldErrors).length > 0) setErrors(fieldErrors)
+      if (result === 'logged_in') navigate('/', { replace: true })
       else
-        setFormError(
-          err instanceof ApiError
-            ? err.message
-            : 'Something went wrong. Please try again.',
-        )
-    } finally {
+        navigate('/login', {
+          replace: true,
+          state: { notice: 'Account created. Log in to continue.' },
+        })
+    } catch (err) {
+      const found = fieldErrors(err, fieldLabel)
+      if (Object.keys(found).length > 0) setErrors(found)
+      else setFormError(errorMessage(err))
       setSubmitting(false)
     }
-  }
-
-  if (user) {
-    return (
-      <AuthCard>
-        <h1 className="text-3xl font-bold tracking-tight">Account created</h1>
-        <p className="mt-3 text-muted">
-          Thanks, {user.name}. This is a preview: accounts aren&apos;t saved to
-          the server yet.
-        </p>
-        <p className="mt-6">
-          <Link to="/" className={`${primaryButton} w-full`}>
-            Browse properties
-          </Link>
-        </p>
-      </AuthCard>
-    )
   }
 
   return (

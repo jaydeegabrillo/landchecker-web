@@ -1,11 +1,18 @@
-import { Link, NavLink } from 'react-router'
+import { Link, NavLink, useLocation } from 'react-router'
 import logoUrl from '../assets/landchecker-logo.svg'
+import { useAuth } from '../auth/AuthContext'
 import { useWatchlist } from '../watchlist/WatchlistContext'
 import PropertiesMenu from './PropertiesMenu'
 import { focusRing } from './styles'
 
 function SiteHeader() {
   const { count } = useWatchlist()
+  const { user } = useAuth()
+  const { pathname, search } = useLocation()
+  // Log in returns here afterwards, except from the auth pages themselves.
+  const from = ['/login', '/register'].includes(pathname)
+    ? undefined
+    : pathname + search
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:h-[76px] sm:px-8">
@@ -54,16 +61,43 @@ function SiteHeader() {
               </NavLink>
             </li>
             <li>
-              <NavLink
-                to="/login"
-                className={({ isActive }) =>
-                  `inline-flex h-8 items-center rounded-full border-[1.5px] border-brand px-2.5 text-sm min-[440px]:h-9 min-[440px]:px-3 min-[440px]:text-[15px] font-semibold text-brand-text hover:bg-tint sm:h-11 sm:px-6 ${
-                    isActive ? 'bg-tint' : ''
-                  } ${focusRing}`
-                }
-              >
-                Log in
-              </NavLink>
+              {user ? (
+                <NavLink
+                  to="/account"
+                  aria-label={`Account: ${user.name}`}
+                  className={({ isActive }) =>
+                    `inline-flex h-8 items-center rounded-full border-[1.5px] border-brand gap-1.5 px-2.5 text-sm min-[440px]:h-9 min-[440px]:px-3 min-[440px]:text-[15px] font-semibold text-brand-text hover:bg-tint sm:h-11 max-w-[11rem] sm:px-5 ${isActive ? 'bg-tint' : ''} ${focusRing}`
+                  }
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    className="size-4 shrink-0 sm:size-5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
+                    <circle cx="12" cy="8" r="4" />
+                    <path
+                      strokeLinecap="round"
+                      d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"
+                    />
+                  </svg>
+                  <span className="sr-only truncate min-[440px]:not-sr-only">
+                    {user.name.trim().split(/\s+/)[0]}
+                  </span>
+                </NavLink>
+              ) : (
+                <NavLink
+                  to="/login"
+                  state={from ? { from } : undefined}
+                  className={({ isActive }) =>
+                    `inline-flex h-8 items-center rounded-full border-[1.5px] border-brand px-2.5 text-sm min-[440px]:h-9 min-[440px]:px-3 min-[440px]:text-[15px] font-semibold text-brand-text hover:bg-tint sm:h-11 sm:px-6 ${isActive ? 'bg-tint' : ''} ${focusRing}`
+                  }
+                >
+                  Log in
+                </NavLink>
+              )}
             </li>
           </ul>
         </nav>

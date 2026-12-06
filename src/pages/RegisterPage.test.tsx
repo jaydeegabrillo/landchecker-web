@@ -1,6 +1,7 @@
-import { fireEvent, screen, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { configureFakeApi } from '../api/fakeApi'
+import { errorReply, jane, loginReply, mockApi } from '../test/mockApi'
+import { deferred } from '../test/session'
 import { renderAt } from '../test/renderApp'
 
 function fill(label: string, value: string) {
@@ -67,9 +68,13 @@ describe('RegisterPage', () => {
   })
 
   it('shows the API field error for a taken email', async () => {
+    mockApi({
+      'POST /users': errorReply(422, 'validation_failed', 'Validation failed', {
+        details: { email: ['has already been taken'] },
+      }),
+    })
     renderAt('/register')
     fillValid()
-    fill('Email', 'taken@example.com')
     submit()
     expect(
       await screen.findByText('Email has already been taken'),
@@ -80,20 +85,72 @@ describe('RegisterPage', () => {
     )
   })
 
-  it('shows a loading state, then success', async () => {
-    configureFakeApi({ delayMs: 50 })
+  it('creates the account, logs in, and goes to Explore', async () => {
+    const created = deferred<{ status: number; body: typeof jane }>()
+    const { calls } = mockApi({
+      'POST /users': () => created.promise,
+      'POST /login': loginReply(),
+    })
     renderAt('/register')
     fillValid()
     submit()
     expect(
       screen.getByRole('button', { name: 'Creating account…' }),
     ).toBeDisabled()
+    created.resolve({ status: 201, body: jane })
     expect(
-      await screen.findByRole('heading', { name: 'Account created' }),
+      await screen.findByRole('link', { name: /^Account/ }),
     ).toBeInTheDocument()
+    await waitFor(() =>
+      expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/),
+    )
+    expect(calls.map((c) => `${c.method} ${c.path}`)).toEqual([
+      'POST /users',
+      'POST /login',
+    ])
+    expect(calls[0].body).toEqual({
+      user: {
+        name: 'Jo Citizen',
+        email: 'jo@example.com',
+        password: 'longenough',
+      },
+    })
+    expect(calls[1].body).toEqual({
+      email: 'jo@example.com',
+      password: 'longenough',
+    })
+  })
+
+  it('sends the person to log in when the account is made but login fails', async () => {
+    mockApi({
+      'POST /users': { status: 201, body: jane },
+      'POST /login': errorReply(429, 'rate_limited', 'Too many requests.', {
+        headers: { 'Retry-After': '60' },
+      }),
+    })
+    renderAt('/register')
+    fillValid()
+    submit()
     expect(
-      screen.getByRole('link', { name: 'Browse properties' }),
-    ).toHaveAttribute('href', '/')
+      await screen.findByText('Account created. Log in to continue.'),
+    ).toBeInTheDocument()
+    await waitFor(() =>
+      expect(screen.getByTestId('location')).toHaveTextContent(/^\/login$/),
+    )
+  })
+
+  it('explains the sign-up rate limit', async () => {
+    mockApi({
+      'POST /users': errorReply(429, 'rate_limited', 'Too many requests.', {
+        headers: { 'Retry-After': '1800' },
+      }),
+    })
+    renderAt('/register')
+    fillValid()
+    submit()
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Too many attempts. Try again in 30 minutes.',
+    )
   })
 
   it('links to log in', () => {

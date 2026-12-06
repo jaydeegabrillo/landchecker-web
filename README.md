@@ -9,20 +9,24 @@ The customer-facing frontend for Landchecker: search property listings (for sale
 | `/`                   | Explore: filter by listing type, property type, rooms and price (the discount price when there is one), sort, and page through results. Filters live in the address, so refresh, Back and shared links keep them. |
 | `/properties/:id`     | Property details, with add/remove from the watchlist                                                                                                                                                              |
 | `/watchlist`          | Saved properties, with remove and an empty state                                                                                                                                                                  |
-| `/login`, `/register` | Login and register forms with validation, loading and error states                                                                                                                                                |
+| `/login`, `/register` | Log in and sign up with the API, with validation, loading, error and rate-limit messages                                                                                                                          |
+| `/account`            | Your account: change your name, email or password, log out, or delete the account                                                                                                                                 |
 | anything else         | Page not found (also for an unknown property id)                                                                                                                                                                  |
 
-### Sample data for now
+### What is real and what is sample data
 
-The Rails API is still being built, so every page runs on sample data through a fake API in `src/api/`. Screens import only from `src/api`, so connecting the real API means replacing `src/api/fakeApi.ts` and nothing else. Nothing is sent over the network, and nothing is kept after a reload (the watchlist starts empty again, and logging in or registering only shows a confirmation).
+Accounts use landchecker-api (`src/api/authApi.ts`): signing up, logging in and out, and the account page. The token is kept in the browser's local storage for its 24 hours, so a reload keeps you logged in. While you're logged in, the app holds the API's `/cable` websocket open on `UserChannel`. If you log out or change your password in another tab or device, or the account is deleted, this tab logs out too.
 
-A few seconds after a page opens, the fake sends two live updates (a price drop and a status change), so the "Price dropped" and "Now under offer" badges can be seen. This is where ActionCable will plug in (`subscribeToPropertyUpdates`).
+The API has no property or watchlist endpoints yet, so Explore, property details, the watchlist and live price updates still run on sample data through a fake in `src/api/fakeApi.ts`. Screens import only from `src/api`, so each of those switches over there when its endpoint exists. Nothing in the sample data is kept after a reload, so the watchlist starts empty again.
+
+A few seconds after a page opens, the fake sends two live updates (a price drop and a status change), so the "Price dropped" and "Now under offer" badges can be seen.
 
 To see the error states:
 
-- Log in with the password `wrong`: "Invalid email or password".
-- Register with the email `taken@example.com`: "Email has already been taken".
-- Add `?simulate=error` to any page's address (for example http://localhost:5173/?simulate=error): the page's data fails to load and shows "Try again".
+- Log in with a wrong password: "Invalid email or password". Six tries for one email within 3 minutes shows the rate-limit message.
+- Sign up with an email that already has an account: "Email has already been taken".
+- Stop the API and log in: "Can't reach the server".
+- Add `?simulate=error` to a sample-data page's address (for example http://localhost:5173/?simulate=error): the page's data fails to load and shows "Try again".
 
 ### Look
 
@@ -37,6 +41,8 @@ Docker with Compose. You do not need Node installed.
 ```bash
 docker compose up --build
 ```
+
+Start landchecker-api as well (see its README) so that signing up and logging in work. It runs on http://localhost:3000.
 
 Open http://localhost:5173. Editing a file in `src/` updates the browser without a restart. File polling is on, so this also works on Windows.
 
@@ -86,4 +92,4 @@ Vite embeds `VITE_API_URL` when it builds, so build the image once per API addre
 
 ## Connecting to the API
 
-The browser calls the API directly, so `landchecker-api` has to allow this app's origin. In that repo, uncomment `gem "rack-cors"` in the `Gemfile` (then run `bundle install`) and the block in `config/initializers/cors.rb`, with `origins "http://localhost:5173"` for development. Nothing in this repo changes the API.
+The browser calls the API directly, so `landchecker-api` has to allow this app's origin. Its `feature/users-auth` branch already does: `config/initializers/cors.rb` allows `http://localhost:5173` by default, and other addresses can be added with `CORS_ORIGINS` (comma separated). Nothing in this repo changes the API.

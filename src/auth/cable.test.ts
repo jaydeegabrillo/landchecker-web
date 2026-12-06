@@ -39,7 +39,10 @@ describe('connectCable', () => {
     ws.open()
     ws.receive({ type: 'welcome' })
     ws.receive({ type: 'ping', message: 1 })
-    ws.receive({ type: 'confirm_subscription', identifier: SUBSCRIBE.identifier })
+    ws.receive({
+      type: 'confirm_subscription',
+      identifier: SUBSCRIBE.identifier,
+    })
     ws.receive({ identifier: SUBSCRIBE.identifier, message: { hello: 'you' } })
     expect(onMessage).toHaveBeenCalledTimes(1)
     expect(onMessage).toHaveBeenCalledWith({ hello: 'you' })

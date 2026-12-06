@@ -1,14 +1,21 @@
-// The only module screens import data from. Today it re-exports the fake;
-// when the Rails API is ready, these functions call it instead.
+// The only module screens import data from. Accounts use the Rails API;
+// properties, the watchlist and live updates still use the fake until the
+// API has endpoints for them.
 export {
   PAGE_SIZE,
   addToWatchlist,
   getProperty,
   getWatchlist,
   listProperties,
-  login,
-  register,
   removeFromWatchlist,
   subscribeToPropertyUpdates,
 } from './fakeApi'
+export {
+  deleteUser,
+  getUser,
+  logIn,
+  logOut,
+  signUp,
+  updateUser,
+} from './authApi'
 export * from './types'

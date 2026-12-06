@@ -66,4 +66,16 @@ export function FormAlert({ message }: { message: string }) {
   )
 }
 
+/** A calm message, such as "Password changed. Log in with your new password." */
+export function FormNotice({ message }: { message: string }) {
+  return (
+    <p
+      role="status"
+      className="rounded-xl border border-line bg-tint px-4 py-3 text-sm font-medium text-ink"
+    >
+      {message}
+    </p>
+  )
+}
+
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/

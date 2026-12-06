@@ -6,8 +6,6 @@ import {
   getProperty,
   getWatchlist,
   listProperties,
-  login,
-  register,
   removeFromWatchlist,
   subscribeToPropertyUpdates,
   type PropertyUpdate,
@@ -130,29 +128,6 @@ describe('watchlist', () => {
   })
 })
 
-describe('auth', () => {
-  it('rejects the password "wrong" with invalid_credentials', async () => {
-    await expect(login('a@b.co', 'wrong')).rejects.toMatchObject({
-      code: 'invalid_credentials',
-      message: 'Invalid email or password',
-    })
-  })
-  it('logs in with any other password', async () => {
-    expect((await login('a@b.co', 'secret')).email).toBe('a@b.co')
-  })
-  it('rejects a taken email on register', async () => {
-    await expect(
-      register('Ann', 'taken@example.com', 'longenough'),
-    ).rejects.toMatchObject({
-      details: { email: ['has already been taken'] },
-    })
-  })
-  it('registers other emails', async () => {
-    const u = await register('Ann', 'ann@example.com', 'longenough')
-    expect(u).toMatchObject({ name: 'Ann', email: 'ann@example.com' })
-  })
-})
-
 describe('simulate=error', () => {
   it('makes every call fail', async () => {
     simulateError()
@@ -161,7 +136,6 @@ describe('simulate=error', () => {
     )
     await expect(getProperty(3)).rejects.toBeInstanceOf(ApiError)
     await expect(getWatchlist()).rejects.toBeInstanceOf(ApiError)
-    await expect(login('a@b.co', 'secret')).rejects.toBeInstanceOf(ApiError)
   })
 })
 

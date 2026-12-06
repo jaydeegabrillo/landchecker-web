@@ -66,11 +66,20 @@ export function errorReply(
   status: number,
   code: string,
   message: string,
-  extra: { details?: Record<string, string[]>; headers?: Record<string, string> } = {},
+  extra: {
+    details?: Record<string, string[]>
+    headers?: Record<string, string>
+  } = {},
 ): Reply {
   return {
     status,
-    body: { error: { code, message, ...(extra.details ? { details: extra.details } : {}) } },
+    body: {
+      error: {
+        code,
+        message,
+        ...(extra.details ? { details: extra.details } : {}),
+      },
+    },
     headers: extra.headers,
   }
 }

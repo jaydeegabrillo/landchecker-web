@@ -1,10 +1,12 @@
 import { useState, type FormEvent, type MouseEvent } from 'react'
-import { Link } from 'react-router'
-import { ApiError, login, type User } from '../api'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router'
+import { useAuth } from '../auth/AuthContext'
+import { errorMessage } from '../auth/messages'
 import {
   AuthCard,
   EMAIL_PATTERN,
   FormAlert,
+  FormNotice,
   TextField,
 } from '../components/AuthCard'
 import { linkClass, primaryButton } from '../components/styles'
@@ -25,13 +27,18 @@ function blockLink(event: MouseEvent<HTMLAnchorElement>) {
   event.preventDefault()
 }
 
+/** Where to go after logging in: back to the page that sent the person here. */
+export type LoginState = { from?: string; notice?: string } | null
+
 function LoginPage() {
+  const auth = useAuth()
+  const navigate = useNavigate()
+  const state = useLocation().state as LoginState
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState<Errors>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
-  const [user, setUser] = useState<User | null>(null)
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -42,42 +49,23 @@ function LoginPage() {
     if (found.email || found.password) return
     setSubmitting(true)
     try {
-      setUser(await login(email.trim(), password))
+      await auth.logIn(email.trim(), password)
+      navigate(state?.from ?? '/', { replace: true })
     } catch (err) {
-      setFormError(
-        err instanceof ApiError
-          ? err.message
-          : 'Something went wrong. Please try again.',
-      )
-    } finally {
+      setFormError(errorMessage(err))
       setSubmitting(false)
     }
   }
 
-  if (user) {
-    return (
-      <AuthCard>
-        <h1 className="text-3xl font-bold tracking-tight">
-          You&apos;re logged in
-        </h1>
-        <p className="mt-3 text-muted">
-          Welcome back, {user.name}. This is a preview: sign-in isn&apos;t
-          connected to the server yet.
-        </p>
-        <p className="mt-6">
-          <Link to="/" className={`${primaryButton} w-full`}>
-            Browse properties
-          </Link>
-        </p>
-      </AuthCard>
-    )
-  }
+  // Already logged in (but not mid-submit, which navigates on its own).
+  if (auth.user && !submitting) return <Navigate to="/account" replace />
 
   return (
     <AuthCard>
       <form noValidate onSubmit={onSubmit} className="space-y-5">
         <h1 className="text-3xl font-bold tracking-tight">Log in</h1>
         {formError && <FormAlert message={formError} />}
+        {!formError && state?.notice && <FormNotice message={state.notice} />}
         <TextField
           id="login-email"
           label="Email"

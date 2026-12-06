@@ -1,6 +1,7 @@
-import { fireEvent, screen, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { configureFakeApi } from '../api/fakeApi'
+import { errorReply, jane, loginReply, mockApi } from '../test/mockApi'
+import { deferred, seedSession } from '../test/session'
 import { renderAt } from '../test/renderApp'
 
 function renderPage() {
@@ -59,12 +60,13 @@ function expectFieldError(label: string, message: string) {
 
 describe('LoginPage form', () => {
   it('shows field errors on an empty submit, without calling the API', () => {
-    configureFakeApi({ delayMs: 50 })
+    const fetchSpy = vi.spyOn(globalThis, 'fetch')
     renderPage()
     submit()
     expectFieldError('Email', 'Enter your email')
     expectFieldError('Password', 'Enter your password')
     expect(screen.getByRole('button', { name: 'Log in' })).toBeEnabled()
+    expect(fetchSpy).not.toHaveBeenCalled()
   })
 
   it('rejects an invalid email address', () => {
@@ -75,22 +77,51 @@ describe('LoginPage form', () => {
     expectFieldError('Email', 'Enter a valid email address')
   })
 
-  it('shows a loading state, then success', async () => {
-    configureFakeApi({ delayMs: 50 })
+  it('logs in through the API, then goes to Explore showing the name', async () => {
+    const reply = deferred<ReturnType<typeof loginReply>>()
+    const { calls } = mockApi({ 'POST /login': () => reply.promise })
     renderPage()
-    fill('Email', 'jo@example.com')
-    fill('Password', 'secret')
+    fill('Email', ' jane@example.com ')
+    fill('Password', 'secret123')
     submit()
     expect(screen.getByRole('button', { name: 'Logging in…' })).toBeDisabled()
+    reply.resolve(loginReply())
     expect(
-      await screen.findByRole('heading', { name: "You're logged in" }),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole('link', { name: 'Browse properties' }),
-    ).toHaveAttribute('href', '/')
+      await screen.findByRole('link', { name: /^Account/ }),
+    ).toHaveTextContent('Jane')
+    await waitFor(() =>
+      expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/),
+    )
+    expect(calls[0].body).toEqual({
+      email: 'jane@example.com',
+      password: 'secret123',
+    })
+    expect(JSON.parse(localStorage.getItem('landchecker.session')!).token).toBe(
+      'tok-123',
+    )
+  })
+
+  it('returns to the page that sent the person to log in', async () => {
+    mockApi({ 'POST /login': loginReply() })
+    renderAt('/watchlist')
+    fireEvent.click(screen.getByRole('link', { name: 'Log in' }))
+    fill('Email', 'jane@example.com')
+    fill('Password', 'secret123')
+    submit()
+    await screen.findByRole('link', { name: /^Account/ })
+    await waitFor(() =>
+      expect(screen.getByTestId('location')).toHaveTextContent(/^\/watchlist$/),
+    )
   })
 
   it('shows the API error for wrong credentials and keeps the input', async () => {
+    mockApi({
+      'POST /login': errorReply(
+        401,
+        'invalid_credentials',
+        'Invalid email or password',
+      ),
+    })
     renderPage()
     fill('Email', 'jo@example.com')
     fill('Password', 'wrong')
@@ -99,19 +130,54 @@ describe('LoginPage form', () => {
       'Invalid email or password',
     )
     expect(screen.getByLabelText('Email')).toHaveValue('jo@example.com')
+    expect(localStorage.getItem('landchecker.session')).toBeNull()
   })
 
-  it('never sends a request or changes the URL', async () => {
-    const fetchSpy = vi.spyOn(globalThis, 'fetch')
-    const { container } = renderPage()
+  it('explains the rate limit with the wait from Retry-After', async () => {
+    mockApi({
+      'POST /login': errorReply(
+        429,
+        'rate_limited',
+        'Too many requests. Try again later.',
+        {
+          headers: { 'Retry-After': '180' },
+        },
+      ),
+    })
+    renderPage()
     fill('Email', 'jo@example.com')
     fill('Password', 'secret')
+    submit()
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Too many attempts. Try again in 3 minutes.',
+    )
+  })
+
+  it('explains an unreachable server', async () => {
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('failed'))
+    renderPage()
+    fill('Email', 'jo@example.com')
+    fill('Password', 'secret')
+    submit()
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "Can't reach the server",
+    )
+  })
+
+  it('sends a logged-in person to their account', async () => {
+    seedSession()
+    mockApi({ 'GET /users/7': { body: jane } })
+    renderPage()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Your account' }),
+    ).toBeInTheDocument()
+  })
+
+  it('submits without reloading the page', () => {
+    const { container } = renderPage()
     const form = container.querySelector('form') as HTMLFormElement
     expect(form).toHaveAttribute('novalidate')
     expect(fireEvent.submit(form)).toBe(false)
-    await screen.findByRole('heading', { name: "You're logged in" })
-    expect(fetchSpy).not.toHaveBeenCalled()
-    expect(screen.getByTestId('location')).toHaveTextContent(/^\/login$/)
   })
 
   it('links to register', () => {
