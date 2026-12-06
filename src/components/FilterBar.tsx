@@ -1,7 +1,7 @@
-import type { FormEvent } from 'react'
 import type { Filters, ListingType, PropertyType, Sort } from '../api'
 import { listingTypeLabel, propertyTypeLabel } from '../lib/labels'
-import { inputClass, pillSolid } from './styles'
+import PriceRange from './PriceRange'
+import { inputClass } from './styles'
 
 const field = 'flex min-w-0 flex-col gap-1.5 text-[13px] font-medium text-muted'
 const control = inputClass
@@ -12,17 +12,10 @@ const sortLabel: Record<Sort, string> = {
   price_desc: 'Price: high to low',
 }
 
-function toNumber(text: string): number | undefined {
-  const trimmed = text.trim()
-  if (!/^\d+$/.test(trimmed)) return undefined
-  return Number(trimmed)
-}
-
 /**
- * The explore filters. Selects apply on change; the price range applies on
- * submit (Enter or Search). The price inputs reset only when the applied
- * price in the URL changes, so a typed value survives a select change and
- * focus stays where it was.
+ * The explore filters. Every control applies on its own: selects on change,
+ * the price slider when a handle is released. Changing the listing type
+ * clears the price, because sale and rent prices are on different scales.
  */
 function FilterBar({
   filters,
@@ -40,33 +33,26 @@ function FilterBar({
     onChange(next, sort)
   }
 
-  function applyPrices(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const next = { ...filters }
-    delete next.min_price
-    delete next.max_price
-    const form = new FormData(event.currentTarget)
-    const min = toNumber(String(form.get('min_price') ?? ''))
-    const max = toNumber(String(form.get('max_price') ?? ''))
-    if (min !== undefined) next.min_price = min
-    if (max !== undefined) next.max_price = max
-    onChange(next, sort)
-  }
-
   return (
     <form
-      onSubmit={applyPrices}
+      onSubmit={(e) => e.preventDefault()}
       aria-label="Filters"
-      className="grid grid-cols-2 gap-3 rounded-[20px] border border-line bg-white p-[18px] shadow-[0_14px_40px_rgba(42,38,38,0.06)] sm:grid-cols-3 lg:grid-cols-[repeat(6,minmax(0,1fr))_auto] lg:items-end"
+      className="grid grid-cols-2 gap-3 rounded-[20px] border border-line bg-white p-[18px] shadow-[0_14px_40px_rgba(42,38,38,0.06)] sm:grid-cols-4 lg:grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.6fr)] lg:items-end lg:gap-4"
     >
       <label className={field}>
         Listing type
         <select
           className={control}
           value={filters.listing_type ?? ''}
-          onChange={(e) =>
-            set('listing_type', (e.target.value || undefined) as ListingType)
-          }
+          onChange={(e) => {
+            const next = { ...filters }
+            delete next.min_price
+            delete next.max_price
+            const type = e.target.value as ListingType | ''
+            if (type) next.listing_type = type
+            else delete next.listing_type
+            onChange(next, sort)
+          }}
         >
           <option value="">Any</option>
           {(Object.keys(listingTypeLabel) as ListingType[]).map((t) => (
@@ -114,34 +100,6 @@ function FilterBar({
         </select>
       </label>
       <label className={field}>
-        Min price
-        <input
-          className={control}
-          type="number"
-          inputMode="numeric"
-          min={0}
-          step={1}
-          placeholder="No min"
-          key={`min-${filters.min_price ?? ''}`}
-          name="min_price"
-          defaultValue={filters.min_price ?? ''}
-        />
-      </label>
-      <label className={field}>
-        Max price
-        <input
-          className={control}
-          type="number"
-          inputMode="numeric"
-          min={0}
-          step={1}
-          placeholder="No max"
-          key={`max-${filters.max_price ?? ''}`}
-          name="max_price"
-          defaultValue={filters.max_price ?? ''}
-        />
-      </label>
-      <label className={field}>
         Sort by
         <select
           className={control}
@@ -155,12 +113,20 @@ function FilterBar({
           ))}
         </select>
       </label>
-      <button
-        type="submit"
-        className={`${pillSolid} col-span-2 sm:col-span-3 lg:col-span-1`}
-      >
-        Search
-      </button>
+      <div className="col-span-2 sm:col-span-4 lg:col-span-1">
+        <PriceRange
+          key={`${filters.listing_type}|${filters.min_price}|${filters.max_price}`}
+          listingType={filters.listing_type}
+          min={filters.min_price}
+          max={filters.max_price}
+          onCommit={(range) => {
+            const next = { ...filters }
+            delete next.min_price
+            delete next.max_price
+            onChange({ ...next, ...range }, sort)
+          }}
+        />
+      </div>
     </form>
   )
 }

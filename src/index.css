@@ -21,3 +21,53 @@
     @apply bg-page font-sans text-ink antialiased;
   }
 }
+
+/* Price slider: two range inputs share one track; only the thumbs take input. */
+@layer components {
+  .price-range {
+    appearance: none;
+    margin: 0;
+    height: 100%;
+    background: transparent;
+    pointer-events: none;
+  }
+  .price-range:focus {
+    outline: none;
+  }
+  .price-range::-webkit-slider-runnable-track {
+    background: transparent;
+  }
+  .price-range::-moz-range-track {
+    background: transparent;
+  }
+  .price-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--color-brand);
+    border-radius: 9999px;
+    background: #fff;
+    box-shadow: 0 2px 6px rgb(42 38 38 / 0.15);
+    cursor: grab;
+    pointer-events: auto;
+  }
+  .price-range::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    box-sizing: border-box;
+    border: 2px solid var(--color-brand);
+    border-radius: 9999px;
+    background: #fff;
+    box-shadow: 0 2px 6px rgb(42 38 38 / 0.15);
+    cursor: grab;
+    pointer-events: auto;
+  }
+  .price-range:focus-visible::-webkit-slider-thumb {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+  .price-range:focus-visible::-moz-range-thumb {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}

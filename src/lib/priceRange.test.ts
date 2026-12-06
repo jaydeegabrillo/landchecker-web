@@ -6,7 +6,11 @@ const rent = priceScale('rent')
 
 describe('priceScale', () => {
   it('uses the sale scale for sale and for any listing type', () => {
-    expect(priceScale('sale')).toEqual({ max: 3000000, step: 25000, suffix: '' })
+    expect(priceScale('sale')).toEqual({
+      max: 3000000,
+      step: 25000,
+      suffix: '',
+    })
     expect(priceScale()).toEqual(priceScale('sale'))
   })
   it('uses a weekly scale for rent', () => {
@@ -47,6 +51,9 @@ describe('toPriceFilter', () => {
     expect(toPriceFilter(0, 3000000, sale)).toEqual({})
     expect(toPriceFilter(25000, 3000000, sale)).toEqual({ min_price: 25000 })
     expect(toPriceFilter(0, 800, rent)).toEqual({ max_price: 800 })
-    expect(toPriceFilter(400, 800, rent)).toEqual({ min_price: 400, max_price: 800 })
+    expect(toPriceFilter(400, 800, rent)).toEqual({
+      min_price: 400,
+      max_price: 800,
+    })
   })
 })
