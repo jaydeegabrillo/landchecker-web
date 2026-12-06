@@ -44,6 +44,15 @@ export interface User {
   id: number
   name: string
   email: string
+  created_at?: string
+  updated_at?: string
+}
+
+/** A logged-in session: the API token, when it expires, and who it is for. */
+export interface Session {
+  token: string
+  expiresAt: string
+  user: User
 }
 
 export interface PropertyUpdate {
@@ -58,6 +67,10 @@ export interface PropertyUpdate {
 export class ApiError extends Error {
   code: string
   details: Record<string, string[]>
+  /** The HTTP status, when the server answered. */
+  status?: number
+  /** Seconds to wait, from Retry-After on a 429. */
+  retryAfter?: number
 
   constructor(
     code: string,
