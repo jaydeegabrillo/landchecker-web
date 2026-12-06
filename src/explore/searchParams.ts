@@ -29,6 +29,8 @@ export interface ExploreState {
 /** Reads the explore page's state from the URL; invalid values mean "any". */
 export function parseExploreParams(params: URLSearchParams): ExploreState {
   const filters: Filters = {}
+  const text = params.get('q')?.trim()
+  if (text) filters.q = text
   const listing = oneOf(params.get('listing_type'), LISTING_TYPES)
   if (listing) filters.listing_type = listing
   const type = oneOf(params.get('property_type'), PROPERTY_TYPES)
@@ -48,6 +50,7 @@ export function parseExploreParams(params: URLSearchParams): ExploreState {
 /** Builds the query string, leaving out defaults ('' when all are default). */
 export function buildExploreSearch(filters: Filters, sort: Sort): string {
   const params = new URLSearchParams()
+  if (filters.q) params.set('q', filters.q)
   if (filters.listing_type) params.set('listing_type', filters.listing_type)
   if (filters.property_type) params.set('property_type', filters.property_type)
   if (filters.min_rooms !== undefined)

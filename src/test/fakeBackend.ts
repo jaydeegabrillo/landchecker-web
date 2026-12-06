@@ -104,6 +104,12 @@ function listProperties(q: URLSearchParams): Reply {
   const minRooms = num('min_rooms')
   const minPrice = num('min_price')
   const maxPrice = num('max_price')
+  const text = q.get('q')?.toLowerCase()
+  const matches = (p: Property) =>
+    !text ||
+    [p.title, p.address, p.suburb_or_city].some((s) =>
+      s.toLowerCase().includes(text),
+    )
   const all = store
     .filter(
       (p) =>
@@ -112,7 +118,8 @@ function listProperties(q: URLSearchParams): Reply {
           p.property_type === q.get('property_type')) &&
         (minRooms === undefined || p.rooms >= minRooms) &&
         (minPrice === undefined || effectivePrice(p) >= minPrice) &&
-        (maxPrice === undefined || effectivePrice(p) <= maxPrice),
+        (maxPrice === undefined || effectivePrice(p) <= maxPrice) &&
+        matches(p),
     )
     .sort(comparators[(q.get('sort') as Sort) ?? 'newest'])
   const page = num('page') ?? 1

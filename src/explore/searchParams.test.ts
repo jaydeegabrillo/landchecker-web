@@ -41,6 +41,16 @@ describe('explore search params', () => {
       parseExploreParams(new URLSearchParams('?listing_type=sale&page=3')),
     ).toEqual({ filters: { listing_type: 'sale' }, sort: 'newest' })
   })
+  it('keeps the search text, trimmed, and drops it when blank', () => {
+    expect(buildExploreSearch({ q: 'richmond' }, 'newest')).toBe('?q=richmond')
+    expect(
+      parseExploreParams(new URLSearchParams('?q=%20river%20view%20')),
+    ).toEqual({ filters: { q: 'river view' }, sort: 'newest' })
+    expect(parseExploreParams(new URLSearchParams('?q=%20%20'))).toEqual({
+      filters: {},
+      sort: 'newest',
+    })
+  })
   it('omits defaults when building', () => {
     expect(buildExploreSearch({}, 'newest')).toBe('')
   })

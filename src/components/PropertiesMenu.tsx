@@ -6,10 +6,11 @@ const items = [
   { label: 'All properties', to: '/properties' },
   { label: 'For sale', to: '/properties?listing_type=sale' },
   { label: 'For rent', to: '/properties?listing_type=rent' },
+  { label: 'Sell', to: '/sell' },
 ]
 
 /**
- * "Properties" disclosure menu in the header: a button that shows three links.
+ * "Properties" disclosure menu in the header: a button that shows its links.
  * Escape closes it (focus back on the button), as do a click elsewhere,
  * tabbing past it, or choosing an item.
  */

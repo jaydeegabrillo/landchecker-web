@@ -9,6 +9,7 @@ import {
   PropertiesPage,
   PropertyDetailPage,
   RegisterPage,
+  SellPage,
   WatchlistPage,
 } from './pages'
 import { LiveUpdatesProvider } from './live/LiveUpdatesContext'
@@ -28,6 +29,7 @@ function App() {
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/account" element={<AccountPage />} />
+              <Route path="/sell" element={<SellPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>

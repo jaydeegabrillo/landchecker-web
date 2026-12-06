@@ -2,8 +2,10 @@
 import { request } from './http'
 import type {
   Filters,
+  ListingType,
   PageResult,
   Property,
+  PropertyType,
   Sort,
   WatchlistItem,
 } from './types'
@@ -25,6 +27,7 @@ function propertiesQuery(
   perPage: number,
 ): string {
   const q = new URLSearchParams()
+  if (filters.q) q.set('q', filters.q)
   if (filters.listing_type) q.set('listing_type', filters.listing_type)
   if (filters.property_type) q.set('property_type', filters.property_type)
   if (filters.min_rooms !== undefined)
@@ -97,4 +100,27 @@ export function removeFromWatchlist(
   itemId: number,
 ): Promise<void> {
   return request<void>('DELETE', `/watchlist_items/${itemId}`, { token })
+}
+
+/** The fields a seller fills in to list their own property. */
+export interface NewProperty {
+  title: string
+  description: string
+  listing_type: ListingType
+  property_type: PropertyType
+  price: number | null
+  rooms: number | null
+  address: string
+  suburb_or_city: string
+}
+
+/** POST /properties: lists a property owned by the logged-in person. */
+export function createProperty(
+  token: string,
+  property: NewProperty,
+): Promise<Property> {
+  return request<Property>('POST', '/properties', {
+    token,
+    body: { property },
+  })
 }

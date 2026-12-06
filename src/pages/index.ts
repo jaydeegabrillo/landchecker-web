@@ -8,6 +8,7 @@ export const WatchlistPage = lazyPage(() => import('./WatchlistPage'))
 export const LoginPage = lazyPage(() => import('./LoginPage'))
 export const RegisterPage = lazyPage(() => import('./RegisterPage'))
 export const AccountPage = lazyPage(() => import('./AccountPage'))
+export const SellPage = lazyPage(() => import('./SellPage'))
 export const NotFoundPage = lazyPage(() => import('./NotFoundPage'))
 
 /** Loads the code of every page now. */
@@ -21,6 +22,7 @@ export function preloadPages() {
       LoginPage,
       RegisterPage,
       AccountPage,
+      SellPage,
       NotFoundPage,
     ].map((page) => page.preload()),
   )

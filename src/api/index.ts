@@ -3,11 +3,13 @@
 export {
   PAGE_SIZE,
   addToWatchlist,
+  createProperty,
   getProperty,
   getWatchlist,
   listProperties,
   removeFromWatchlist,
 } from './propertiesApi'
+export type { NewProperty } from './propertiesApi'
 export {
   deleteUser,
   getUser,

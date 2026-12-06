@@ -41,6 +41,8 @@ export interface WatchlistItem {
 }
 
 export interface Filters {
+  /** Words to find in the title, address or suburb. */
+  q?: string
   listing_type?: ListingType
   property_type?: PropertyType
   min_rooms?: number

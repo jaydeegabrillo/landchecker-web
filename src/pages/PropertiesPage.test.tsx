@@ -378,6 +378,30 @@ describe('PropertiesPage', () => {
     })
   })
 
+  describe('search box', () => {
+    it('finds listings by suburb, title or address and keeps the text in the URL', async () => {
+      renderAt('/properties')
+      await screen.findByText('Showing 9 of 30')
+      fireEvent.change(screen.getByRole('searchbox', { name: 'Search' }), {
+        target: { value: 'paddington' },
+      })
+      fireEvent.click(screen.getByRole('button', { name: 'Search' }))
+
+      await screen.findByText('Showing 2 of 2')
+      for (const c of screen.getAllByRole('article'))
+        expect(within(c).getByText(/Paddington/)).toBeInTheDocument()
+      expect(location()).toBe('/properties?q=paddington')
+    })
+
+    it('reads the search from the URL into the box', async () => {
+      renderAt('/properties?q=paddington')
+      await screen.findByText('Showing 2 of 2')
+      expect(screen.getByRole('searchbox', { name: 'Search' })).toHaveValue(
+        'paddington',
+      )
+    })
+  })
+
   describe('remembered searches', () => {
     const listingType = (value: string) =>
       fireEvent.change(screen.getByLabelText('Listing type'), {
