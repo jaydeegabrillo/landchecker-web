@@ -519,6 +519,35 @@ function daysBefore(days: number): string {
 export const PLACEHOLDER_IMAGE =
   'https://placehold.co/800x600/png?text=No+photo'
 
+/** Jane (user 7, see mockApi) is the seller of these listings. */
+export const JANES_LISTING_IDS = [4, 9]
+/** An agency listing: no seller account, only contact details. */
+export const AGENCY_LISTING_ID = 6
+const OTHER_SELLER_ID = 1
+
+function seller(id: number) {
+  if (JANES_LISTING_IDS.includes(id))
+    return {
+      seller_id: 7,
+      contact_name: 'Jane Doe',
+      contact_email: 'jane@example.com',
+      contact_phone: null,
+    }
+  if (id === AGENCY_LISTING_ID)
+    return {
+      seller_id: null,
+      contact_name: 'Harbour & Co Realty',
+      contact_email: null,
+      contact_phone: '03 9000 1234',
+    }
+  return {
+    seller_id: OTHER_SELLER_ID,
+    contact_name: 'Sam Seller',
+    contact_email: 'sam@example.com',
+    contact_phone: '0412 345 678',
+  }
+}
+
 /** In the API's JSON shape. Odd ids have two photos; even ids have none. */
 export const sampleProperties: Property[] = rows.map(
   ([
@@ -564,6 +593,7 @@ export const sampleProperties: Property[] = rows.map(
       cover_image_url: images[0]?.url ?? PLACEHOLDER_IMAGE,
       // No coordinates here, so the API's link searches the address.
       map_url: `https://www.google.com/maps/search/?${new URLSearchParams({ api: '1', query: `${street}, ${suburb}` })}`,
+      ...seller(id),
       created_at: daysBefore(daysAgo),
       updated_at: daysBefore(daysAgo),
     }

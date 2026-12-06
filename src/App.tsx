@@ -5,6 +5,7 @@ import {
   AccountPage,
   HomePage,
   LoginPage,
+  MyListingsPage,
   NotFoundPage,
   PropertiesPage,
   PropertyDetailPage,
@@ -30,6 +31,7 @@ function App() {
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/account" element={<AccountPage />} />
               <Route path="/sell" element={<SellPage />} />
+              <Route path="/my-listings" element={<MyListingsPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>

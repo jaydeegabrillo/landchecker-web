@@ -31,6 +31,12 @@ export interface Property {
   cover_image_url: string
   /** Google Maps link: pins latitude/longitude when set, else searches the address. */
   map_url: string
+  /** The user who listed it (only they can edit it); null for e.g. an agency listing. */
+  seller_id: number | null
+  /** Who to contact; at least one of email and phone is set. */
+  contact_name: string
+  contact_email: string | null
+  contact_phone: string | null
   created_at: string
   updated_at: string
 }

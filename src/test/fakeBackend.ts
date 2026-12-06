@@ -137,6 +137,41 @@ function listProperties(q: URLSearchParams): Reply {
   }
 }
 
+/** GET /users/:id/properties: jane's own listings (any other id is 403). */
+function myListings(call: Call, userId: number, q: URLSearchParams): Reply {
+  if (call.headers.get('Authorization') !== `Bearer ${TOKEN}`)
+    return {
+      status: 401,
+      body: { error: { code: 'unauthenticated', message: 'Please log in' } },
+    }
+  if (userId !== 7)
+    return {
+      status: 403,
+      body: {
+        error: {
+          code: 'forbidden',
+          message: 'You can only see your own listings',
+        },
+      },
+    }
+  const mine = store
+    .filter((p) => p.seller_id === userId)
+    .sort(comparators.newest)
+  const page = Number(q.get('page') ?? 1)
+  const perPage = Number(q.get('per_page') ?? 20)
+  return {
+    body: {
+      data: mine.slice((page - 1) * perPage, page * perPage),
+      meta: {
+        page,
+        per_page: perPage,
+        total: mine.length,
+        total_pages: Math.ceil(mine.length / perPage),
+      },
+    },
+  }
+}
+
 /** The reply for a listing or watchlist request, or undefined for other paths. */
 export function handleBackend(
   call: Call,
@@ -144,12 +179,16 @@ export function handleBackend(
 ): Reply | undefined {
   const isListing = call.path.startsWith('/properties')
   const isWatchlist = call.path.startsWith('/watchlist_items')
-  if (!isListing && !isWatchlist) return undefined
+  const mine = call.path.match(/^\/users\/(\d+)\/properties$/)
+  if (!isListing && !isWatchlist && !mine) return undefined
   if (failing)
     return {
       status: 500,
       body: { error: { code: 'server_error', message: 'Server error' } },
     }
+  if (mine && call.method === 'GET')
+    return myListings(call, Number(mine[1]), query)
+  if (mine) return notFound
 
   if (call.method === 'GET' && call.path === '/properties')
     return listProperties(query)

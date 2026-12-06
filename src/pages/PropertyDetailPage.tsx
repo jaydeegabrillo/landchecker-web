@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { ApiError, getProperty, type Property } from '../api'
+import { useAuth } from '../auth/AuthContext'
 import { ListingTypeBadge, LiveBadge } from '../components/Badges'
 import { ErrorMessage, Loading } from '../components/LoadState'
 import PriceTag from '../components/PriceTag'
@@ -29,7 +30,44 @@ function photoAlt(p: Property, index: number): string {
 function backLabel(target: string): string {
   if (target === '/') return 'Back to home'
   if (target === '/watchlist') return 'Back to watchlist'
+  if (target === '/my-listings') return 'Back to my listings'
   return 'Back to results'
+}
+
+/** Who to get in touch with: the name, and email and phone as links. */
+function ContactCard({ property: p }: { property: Property }) {
+  const headingId = useId()
+  const linkClass = `rounded-sm font-medium break-all text-brand-text hover:underline ${focusRing}`
+  return (
+    <section
+      aria-labelledby={headingId}
+      className="space-y-2 border-t border-line pt-5"
+    >
+      <h2 id={headingId} className="text-base font-semibold">
+        Contact the seller
+      </h2>
+      <p className="text-[15px]">{p.contact_name}</p>
+      <ul className="space-y-1.5 text-[15px]">
+        {p.contact_email && (
+          <li>
+            <a href={`mailto:${p.contact_email}`} className={linkClass}>
+              {p.contact_email}
+            </a>
+          </li>
+        )}
+        {p.contact_phone && (
+          <li>
+            <a
+              href={`tel:${p.contact_phone.replace(/[^\d+]/g, '')}`}
+              className={linkClass}
+            >
+              {p.contact_phone}
+            </a>
+          </li>
+        )}
+      </ul>
+    </section>
+  )
 }
 
 function PropertyDetailPage() {
@@ -91,6 +129,8 @@ function PropertyDetailPage() {
 
 function Details({ property }: { property: Property }) {
   const { shown: p, change } = useLiveProperty(property)
+  const { user } = useAuth()
+  const isMine = user !== null && p.seller_id === user.id
   const [photoIndex, setPhotoIndex] = useState(0)
   const photo = p.images[photoIndex]
   const facts: [string, string][] = [
@@ -202,6 +242,18 @@ function Details({ property }: { property: Property }) {
           <div className="[&>button]:w-full">
             <WatchlistToggle property={p} variant="button" />
           </div>
+          {isMine && (
+            <p className="rounded-xl bg-tint px-4 py-3 text-[15px]">
+              This is your listing.{' '}
+              <Link
+                to="/my-listings"
+                className={`rounded-sm font-medium text-brand-text underline underline-offset-4 ${focusRing}`}
+              >
+                See all your listings
+              </Link>
+            </p>
+          )}
+          <ContactCard property={p} />
         </aside>
       </div>
     </article>

@@ -7,6 +7,7 @@ const items = [
   { label: 'For sale', to: '/properties?listing_type=sale' },
   { label: 'For rent', to: '/properties?listing_type=rent' },
   { label: 'Sell', to: '/sell' },
+  { label: 'My listings', to: '/my-listings' },
 ]
 
 /**
