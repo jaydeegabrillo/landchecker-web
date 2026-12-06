@@ -92,7 +92,7 @@ function Details({ property }: { property: Property }) {
   const [photoIndex, setPhotoIndex] = useState(0)
   const photo = p.images[photoIndex]
   const facts: [string, string][] = [
-    ['Rooms', String(p.rooms)],
+    ['Bedrooms', String(p.rooms)],
     ['Property type', propertyTypeLabel[p.property_type]],
     ['Listing type', listingTypeLabel[p.listing_type]],
     ['Status', statusLabel[p.status]],

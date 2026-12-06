@@ -39,7 +39,7 @@ describe('Properties page layout', () => {
     const sidebar = screen.getByRole('complementary', { name: 'Filters' })
     expect(within(sidebar).getByLabelText('Listing type')).toBeInTheDocument()
     expect(within(sidebar).getByLabelText('Property type')).toBeInTheDocument()
-    expect(within(sidebar).getByLabelText('Rooms')).toBeInTheDocument()
+    expect(within(sidebar).getByLabelText('Bedrooms')).toBeInTheDocument()
     expect(
       within(sidebar).getByRole('group', { name: 'Price' }),
     ).toBeInTheDocument()
@@ -110,7 +110,7 @@ describe('PropertiesPage', () => {
     ).toHaveAttribute('href', '/properties/3')
     expect(within(card).getByTestId('price')).toHaveTextContent('$2,190,000')
     expect(within(card).getByText('$2,350,000').tagName).toBe('S')
-    expect(within(card).getByText('3 rooms')).toBeInTheDocument()
+    expect(within(card).getByText('3 bedrooms')).toBeInTheDocument()
     expect(within(card).getByText('Townhouse')).toBeInTheDocument()
     expect(within(card).getByText('For sale')).toBeInTheDocument()
     expect(within(card).getByText('Available')).toBeInTheDocument()

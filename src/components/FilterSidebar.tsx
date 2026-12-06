@@ -85,7 +85,7 @@ function FilterSidebar({
         </select>
       </label>
       <label className={field}>
-        Rooms
+        Bedrooms
         <select
           className={inputClass}
           value={filters.min_rooms?.toString() ?? ''}

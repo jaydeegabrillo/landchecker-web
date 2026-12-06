@@ -131,7 +131,7 @@ function LatestListings() {
 const steps = [
   {
     title: 'Search and filter',
-    text: 'Narrow listings by sale or rent, property type, rooms and price.',
+    text: 'Narrow listings by sale or rent, property type, bedrooms and price.',
   },
   {
     title: 'Save to your watchlist',

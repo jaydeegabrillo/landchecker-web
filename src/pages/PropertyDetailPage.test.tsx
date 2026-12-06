@@ -46,7 +46,9 @@ describe('PropertyDetailPage', () => {
     expect(screen.getByTestId('price')).toHaveTextContent('$2,190,000')
     expect(screen.getByText('$2,350,000').tagName).toBe('S')
     const facts = screen.getByRole('list', { name: 'Property facts' })
-    expect(within(facts).getByText('Rooms').nextSibling).toHaveTextContent('3')
+    expect(within(facts).getByText('Bedrooms').nextSibling).toHaveTextContent(
+      '3',
+    )
     expect(
       within(facts).getByText('Property type').nextSibling,
     ).toHaveTextContent('Townhouse')
