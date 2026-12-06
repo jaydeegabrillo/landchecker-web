@@ -25,24 +25,30 @@ const fieldLabel: Record<Field, string> = {
   rooms: 'Bedrooms',
   address: 'Address',
   suburb_or_city: 'Suburb or city',
+  contact_name: 'Contact name',
+  contact_email: 'Contact email',
+  contact_phone: 'Contact phone',
 }
 
 /** A label, its control, and the API's message for it. */
 function Labelled({
   id,
   field,
+  label,
   error,
   children,
 }: {
   id: string
   field: Field
+  /** Shown instead of the field's name, e.g. with "(optional)". */
+  label?: string
   error?: string
   children: ReactNode
 }) {
   return (
     <div className="space-y-1.5">
       <label htmlFor={id} className="block text-sm font-medium">
-        {fieldLabel[field]}
+        {label ?? fieldLabel[field]}
       </label>
       {children}
       {error && <p className="text-sm text-brand-text">{error}</p>}
@@ -83,6 +89,10 @@ function SellPage() {
     rooms: '',
     address: '',
     suburb_or_city: '',
+    // Buyers contact the seller with these; they start as the account's own.
+    contact_name: user?.name ?? '',
+    contact_email: user?.email ?? '',
+    contact_phone: '',
   })
   const [errors, setErrors] = useState<Errors>({})
   const [formError, setFormError] = useState<string | null>(null)
@@ -92,6 +102,7 @@ function SellPage() {
     (field: keyof typeof values) => (e: { target: { value: string } }) =>
       setValues((v) => ({ ...v, [field]: e.target.value }))
   const number = (text: string) => (text.trim() === '' ? null : Number(text))
+  const optional = (text: string) => text.trim() || null
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -109,6 +120,9 @@ function SellPage() {
           suburb_or_city: values.suburb_or_city.trim(),
           price: number(values.price),
           rooms: number(values.rooms),
+          contact_name: values.contact_name.trim(),
+          contact_email: optional(values.contact_email),
+          contact_phone: optional(values.contact_phone),
         }),
       )
       navigate(`/properties/${created.id}`)
@@ -242,6 +256,59 @@ function SellPage() {
               onChange={set('suburb_or_city')}
             />
           </Labelled>
+          <fieldset className="space-y-5 border-t border-line pt-6">
+            <legend className="float-left mb-1 w-full text-lg font-semibold">
+              How buyers contact you
+            </legend>
+            <p className="clear-both text-sm text-muted">
+              Shown on your listing. Give an email, a phone number, or both.
+            </p>
+            <Labelled
+              id="sell-contact-name"
+              field="contact_name"
+              error={errors.contact_name}
+            >
+              <input
+                id="sell-contact-name"
+                autoComplete="name"
+                className={inputClass}
+                value={values.contact_name}
+                onChange={set('contact_name')}
+              />
+            </Labelled>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Labelled
+                id="sell-contact-email"
+                field="contact_email"
+                error={errors.contact_email}
+              >
+                <input
+                  id="sell-contact-email"
+                  type="email"
+                  autoComplete="email"
+                  className={inputClass}
+                  value={values.contact_email}
+                  onChange={set('contact_email')}
+                />
+              </Labelled>
+              <Labelled
+                id="sell-contact-phone"
+                field="contact_phone"
+                label="Contact phone (optional)"
+                error={errors.contact_phone}
+              >
+                <input
+                  id="sell-contact-phone"
+                  type="tel"
+                  autoComplete="tel"
+                  placeholder="e.g. 0412 345 678"
+                  className={inputClass}
+                  value={values.contact_phone}
+                  onChange={set('contact_phone')}
+                />
+              </Labelled>
+            </div>
+          </fieldset>
           <button
             type="submit"
             disabled={submitting}

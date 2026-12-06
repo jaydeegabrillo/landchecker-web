@@ -102,6 +102,31 @@ export function removeFromWatchlist(
   return request<void>('DELETE', `/watchlist_items/${itemId}`, { token })
 }
 
+/** Listings per page on "My listings": a 3-column grid, four rows. */
+export const MY_LISTINGS_PAGE_SIZE = 12
+
+/**
+ * GET /users/:id/properties: the listings the logged-in person is the seller
+ * of, in every status, newest first. Only your own id is allowed.
+ */
+export async function getMyListings(
+  token: string,
+  userId: number,
+  page: number,
+): Promise<PageResult<Property>> {
+  const reply = await request<ListReply<Property>>(
+    'GET',
+    `/users/${userId}/properties?page=${page}&per_page=${MY_LISTINGS_PAGE_SIZE}`,
+    { token },
+  )
+  return {
+    items: reply.data,
+    page: reply.meta.page,
+    totalPages: reply.meta.total_pages,
+    totalCount: reply.meta.total,
+  }
+}
+
 /** The fields a seller fills in to list their own property. */
 export interface NewProperty {
   title: string
@@ -112,9 +137,13 @@ export interface NewProperty {
   rooms: number | null
   address: string
   suburb_or_city: string
+  contact_name: string
+  /** null leaves it empty; at least one of email and phone is needed. */
+  contact_email: string | null
+  contact_phone: string | null
 }
 
-/** POST /properties: lists a property owned by the logged-in person. */
+/** POST /properties: lists a property with the logged-in person as its seller. */
 export function createProperty(
   token: string,
   property: NewProperty,

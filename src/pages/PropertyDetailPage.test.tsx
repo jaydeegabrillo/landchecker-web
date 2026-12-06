@@ -75,6 +75,48 @@ describe('PropertyDetailPage', () => {
     expect(link).toHaveAccessibleName(/opens in a new tab/)
   })
 
+  it('shows how to contact the seller, with email and phone links', async () => {
+    renderAt('/properties/3')
+    const contact = await screen.findByRole('region', {
+      name: 'Contact the seller',
+    })
+    expect(within(contact).getByText('Sam Seller')).toBeInTheDocument()
+    expect(
+      within(contact).getByRole('link', { name: 'sam@example.com' }),
+    ).toHaveAttribute('href', 'mailto:sam@example.com')
+    expect(
+      within(contact).getByRole('link', { name: '0412 345 678' }),
+    ).toHaveAttribute('href', 'tel:0412345678')
+  })
+
+  it('shows only the contact details an agency listing has', async () => {
+    renderAt('/properties/6')
+    const contact = await screen.findByRole('region', {
+      name: 'Contact the seller',
+    })
+    expect(within(contact).getByText('Harbour & Co Realty')).toBeInTheDocument()
+    expect(
+      within(contact).getByRole('link', { name: '03 9000 1234' }),
+    ).toHaveAttribute('href', 'tel:0390001234')
+    expect(within(contact).queryByRole('link', { name: /@/ })).toBeNull()
+  })
+
+  it('tells the seller it is their listing, with a link to all of them', async () => {
+    logInAsJane()
+    renderAt('/properties/4')
+    expect(await screen.findByText('This is your listing.')).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'See all your listings' }),
+    ).toHaveAttribute('href', '/my-listings')
+  })
+
+  it("does not call someone else's listing yours", async () => {
+    logInAsJane()
+    renderAt('/properties/3')
+    await screen.findByRole('heading', { level: 1, name: TITLE })
+    expect(screen.queryByText('This is your listing.')).toBeNull()
+  })
+
   it('adds to and removes from the watchlist', async () => {
     logInAsJane()
     renderAt('/properties/3')

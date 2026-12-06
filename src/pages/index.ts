@@ -9,6 +9,7 @@ export const LoginPage = lazyPage(() => import('./LoginPage'))
 export const RegisterPage = lazyPage(() => import('./RegisterPage'))
 export const AccountPage = lazyPage(() => import('./AccountPage'))
 export const SellPage = lazyPage(() => import('./SellPage'))
+export const MyListingsPage = lazyPage(() => import('./MyListingsPage'))
 export const NotFoundPage = lazyPage(() => import('./NotFoundPage'))
 
 /** Loads the code of every page now. */
@@ -23,6 +24,7 @@ export function preloadPages() {
       RegisterPage,
       AccountPage,
       SellPage,
+      MyListingsPage,
       NotFoundPage,
     ].map((page) => page.preload()),
   )
