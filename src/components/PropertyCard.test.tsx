@@ -9,7 +9,7 @@ async function firstCard() {
 
 describe('PropertyCard', () => {
   it('shows decorative property art in the picture panel', async () => {
-    renderAt('/')
+    renderAt('/properties')
     const card = await firstCard()
     const art = card.querySelector('[data-testid="property-art"] svg')
     expect(art).not.toBeNull()
@@ -17,14 +17,14 @@ describe('PropertyCard', () => {
   })
 
   it('shows the listing tag, status, title, suburb, meta and price', async () => {
-    renderAt('/')
+    renderAt('/properties')
     const card = await firstCard()
     const c = within(card)
     expect(c.getByText(/^For (sale|rent)$/)).toBeInTheDocument()
     expect(
       c.getByText(/^(Available|Under offer|Sold|Leased)$/),
     ).toBeInTheDocument()
-    expect(c.getByRole('heading', { level: 3 })).toBeInTheDocument()
+    expect(c.getByRole('heading', { level: 2 })).toBeInTheDocument()
     expect(c.getByRole('link')).toHaveAttribute(
       'href',
       expect.stringMatching(/^\/properties\/\d+$/),
@@ -37,7 +37,7 @@ describe('PropertyCard', () => {
   })
 
   it('keeps the heart button inside the card but outside the title link', async () => {
-    renderAt('/')
+    renderAt('/properties')
     const card = await firstCard()
     const heart = within(card).getByRole('button', { name: /watchlist/i })
     expect(within(card).getByRole('link')).not.toContainElement(heart)
@@ -46,7 +46,7 @@ describe('PropertyCard', () => {
 
 describe('Pagination', () => {
   it('names the Previous and Next links on page 2', async () => {
-    renderAt('/?page=2')
+    renderAt('/properties?page=2')
     const nav = await screen.findByRole('navigation', { name: 'Pagination' })
     expect(within(nav).getByRole('link', { name: 'Previous' })).toBeVisible()
     expect(within(nav).getByRole('link', { name: 'Next' })).toBeVisible()

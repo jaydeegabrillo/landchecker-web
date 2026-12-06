@@ -12,7 +12,7 @@ describe('WatchlistPage', () => {
     ).toBeInTheDocument()
     expect(
       screen.getByRole('link', { name: 'Browse properties' }),
-    ).toHaveAttribute('href', '/')
+    ).toHaveAttribute('href', '/properties')
   })
 
   it('lists saved properties and removes them', async () => {

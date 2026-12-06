@@ -39,7 +39,7 @@ function WatchlistPage() {
             Tap the heart on any property to keep an eye on it here. Price and
             status changes show up live.
           </p>
-          <Link to="/" className={primaryButton}>
+          <Link to="/properties" className={primaryButton}>
             Browse properties
           </Link>
         </div>

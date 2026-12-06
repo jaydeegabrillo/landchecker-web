@@ -13,7 +13,7 @@ function NotFoundPage() {
       </p>
       <p className="mt-8">
         <Link to="/" className={pillOutline}>
-          Back to Explore
+          Back to home
         </Link>
       </p>
     </div>

@@ -19,7 +19,13 @@ type Load =
 
 function backTarget(state: unknown): string {
   const from = (state as { from?: unknown } | null)?.from
-  return typeof from === 'string' && from.startsWith('/') ? from : '/'
+  return typeof from === 'string' && from.startsWith('/') ? from : '/properties'
+}
+
+function backLabel(target: string): string {
+  if (target === '/') return 'Back to home'
+  if (target === '/watchlist') return 'Back to watchlist'
+  return 'Back to results'
 }
 
 function PropertyDetailPage() {
@@ -50,12 +56,13 @@ function PropertyDetailPage() {
   const current: Load = load.key === key ? load : { status: 'loading', key }
   if (current.status === 'not_found') return <NotFoundPage />
 
+  const backTo = backTarget(location.state)
   const back = (
     <Link
-      to={backTarget(location.state)}
+      to={backTo}
       className={`inline-flex items-center gap-1.5 rounded-sm font-medium text-brand-text hover:underline ${focusRing}`}
     >
-      <span aria-hidden="true">‹</span> Back to results
+      <span aria-hidden="true">‹</span> {backLabel(backTo)}
     </Link>
   )
 

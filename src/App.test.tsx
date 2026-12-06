@@ -4,7 +4,7 @@ import { addToWatchlist } from './api'
 import { renderAt } from './test/renderApp'
 
 describe('shared header', () => {
-  it.each(['/', '/watchlist', '/login', '/register', '/nope'])(
+  it.each(['/', '/properties', '/watchlist', '/login', '/register', '/nope'])(
     '%s has the header navigation and footer',
     (path) => {
       renderAt(path)
@@ -68,17 +68,20 @@ describe('Properties menu', () => {
     expect(button).toHaveAttribute('aria-expanded', 'true')
   })
 
-  it('opens to For sale and For rent', () => {
+  it('opens to All properties, For sale and For rent', () => {
     renderAt('/watchlist')
     const button = open()
     expect(button).toHaveAttribute('aria-expanded', 'true')
+    expect(
+      screen.getByRole('link', { name: 'All properties' }),
+    ).toHaveAttribute('href', '/properties')
     expect(screen.getByRole('link', { name: 'For sale' })).toHaveAttribute(
       'href',
-      '/?listing_type=sale',
+      '/properties?listing_type=sale',
     )
     expect(screen.getByRole('link', { name: 'For rent' })).toHaveAttribute(
       'href',
-      '/?listing_type=rent',
+      '/properties?listing_type=rent',
     )
   })
 
@@ -87,7 +90,7 @@ describe('Properties menu', () => {
     open()
     fireEvent.click(screen.getByRole('link', { name: 'For rent' }))
     expect(screen.getByTestId('location')).toHaveTextContent(
-      /^\/\?listing_type=rent$/,
+      /^\/properties\?listing_type=rent$/,
     )
     expect(
       screen.queryByRole('link', { name: 'For sale' }),
@@ -121,13 +124,19 @@ describe('Properties menu', () => {
 })
 
 describe('routes', () => {
-  it('/ shows the explore page', () => {
+  it('/ shows the home page', () => {
     renderAt('/')
     expect(
       screen.getByRole('heading', {
         level: 1,
         name: 'Find your next place, for sale or for rent',
       }),
+    ).toBeInTheDocument()
+  })
+  it('/properties shows the listings page', () => {
+    renderAt('/properties')
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'All properties' }),
     ).toBeInTheDocument()
   })
   it('/watchlist shows the watchlist page', () => {
@@ -157,7 +166,7 @@ describe('routes', () => {
         screen.getByRole('heading', { name: 'Page not found' }),
       ).toBeInTheDocument()
       expect(
-        screen.getByRole('link', { name: 'Back to Explore' }),
+        screen.getByRole('link', { name: 'Back to home' }),
       ).toHaveAttribute('href', '/')
       // The deep orange: light orange text on the tint is too faint to read.
       expect(screen.getByText('404')).toHaveClass('text-brand-text')

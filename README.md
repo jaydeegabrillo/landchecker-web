@@ -4,14 +4,15 @@ The customer-facing frontend for Landchecker: search property listings (for sale
 
 ## Pages
 
-| Address               | Page                                                                                                                                                                                                              |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                   | Explore: filter by listing type, property type, rooms and price (the discount price when there is one), sort, and page through results. Filters live in the address, so refresh, Back and shared links keep them. |
-| `/properties/:id`     | Property details, with add/remove from the watchlist                                                                                                                                                              |
-| `/watchlist`          | Saved properties, with remove and an empty state                                                                                                                                                                  |
-| `/login`, `/register` | Log in and sign up with the API, with validation, loading, error and rate-limit messages                                                                                                                          |
-| `/account`            | Your account: change your name, email or password, log out, or delete the account                                                                                                                                 |
-| anything else         | Page not found (also for an unknown property id)                                                                                                                                                                  |
+| Address               | Page                                                                                                                                                                                                                                                                                               |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                   | Home: a quick search (buy or rent, property type), browse by property type, the latest listings and how it works. An old filtered home address such as `/?listing_type=sale` opens the listings page.                                                                                              |
+| `/properties`         | Listings: filters in a left sidebar (listing type, property type, rooms and price, using the discount price when there is one), sort, and page through results. On small screens the filters open from a Filters button. Filters live in the address, so refresh, Back and shared links keep them. |
+| `/properties/:id`     | Property details, with add/remove from the watchlist and a link back to where you came from                                                                                                                                                                                                        |
+| `/watchlist`          | Saved properties, with remove and an empty state                                                                                                                                                                                                                                                   |
+| `/login`, `/register` | Log in and sign up with the API, with validation, loading, error and rate-limit messages                                                                                                                                                                                                           |
+| `/account`            | Your account: change your name, email or password, log out, or delete the account                                                                                                                                                                                                                  |
+| anything else         | Page not found (also for an unknown property id)                                                                                                                                                                                                                                                   |
 
 ### What is real and what is sample data
 
@@ -26,7 +27,7 @@ To see the error states:
 - Log in with a wrong password: "Invalid email or password". Six tries for one email within 3 minutes shows the rate-limit message.
 - Sign up with an email that already has an account: "Email has already been taken".
 - Stop the API and log in: "Can't reach the server".
-- Add `?simulate=error` to a sample-data page's address (for example http://localhost:5173/?simulate=error): the page's data fails to load and shows "Try again".
+- Add `?simulate=error` to a sample-data page's address (for example http://localhost:5173/properties?simulate=error): the page's data fails to load and shows "Try again".
 
 ### Look
 

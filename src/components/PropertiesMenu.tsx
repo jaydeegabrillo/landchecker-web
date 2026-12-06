@@ -3,12 +3,13 @@ import { Link, useLocation } from 'react-router'
 import { focusRing } from './styles'
 
 const items = [
-  { label: 'For sale', to: '/?listing_type=sale' },
-  { label: 'For rent', to: '/?listing_type=rent' },
+  { label: 'All properties', to: '/properties' },
+  { label: 'For sale', to: '/properties?listing_type=sale' },
+  { label: 'For rent', to: '/properties?listing_type=rent' },
 ]
 
 /**
- * "Properties" disclosure menu in the header: a button that shows two links.
+ * "Properties" disclosure menu in the header: a button that shows three links.
  * Escape closes it (focus back on the button), as do a click elsewhere,
  * tabbing past it, or choosing an item.
  */
@@ -18,7 +19,7 @@ function PropertiesMenu() {
   const buttonRef = useRef<HTMLButtonElement>(null)
   const panelId = useId()
   const location = useLocation()
-  const onExplore = location.pathname === '/'
+  const onListings = location.pathname.startsWith('/properties')
 
   useEffect(() => {
     if (!open) return
@@ -58,7 +59,7 @@ function PropertiesMenu() {
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
         className={`inline-flex cursor-pointer items-center gap-1 rounded-sm py-1 text-sm font-medium min-[440px]:text-[15px] sm:text-base ${
-          onExplore
+          onListings
             ? 'text-brand-text underline decoration-brand decoration-2 underline-offset-[10px]'
             : 'text-ink hover:text-brand-text'
         } ${focusRing}`}

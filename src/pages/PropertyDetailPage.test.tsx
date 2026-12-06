@@ -1,5 +1,6 @@
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import { addToWatchlist } from '../api'
 import { pushFakeUpdate } from '../api/fakeApi'
 import { renderAt } from '../test/renderApp'
 
@@ -92,19 +93,39 @@ describe('PropertyDetailPage', () => {
     expect(screen.getByTestId('price')).toHaveTextContent('$2,100,000')
   })
 
-  it('links back to Explore by default', async () => {
+  it('links back to all properties by default', async () => {
     renderAt('/properties/3')
     expect(
       await screen.findByRole('link', { name: 'Back to results' }),
-    ).toHaveAttribute('href', '/')
+    ).toHaveAttribute('href', '/properties')
   })
 
   it('links back to the results the user came from', async () => {
-    renderAt('/?listing_type=rent')
+    renderAt('/properties?listing_type=rent')
     const [first] = await screen.findAllByRole('article')
     fireEvent.click(within(first).getByRole('link'))
     expect(
       await screen.findByRole('link', { name: 'Back to results' }),
-    ).toHaveAttribute('href', '/?listing_type=rent')
+    ).toHaveAttribute('href', '/properties?listing_type=rent')
+  })
+
+  it('links back home when opened from the home page', async () => {
+    renderAt('/')
+    const section = screen.getByRole('region', { name: 'Latest listings' })
+    const [first] = await within(section).findAllByRole('article')
+    fireEvent.click(within(first).getByRole('link'))
+    expect(
+      await screen.findByRole('link', { name: 'Back to home' }),
+    ).toHaveAttribute('href', '/')
+  })
+
+  it('links back to the watchlist when opened from it', async () => {
+    await addToWatchlist(3)
+    renderAt('/watchlist')
+    const [first] = await screen.findAllByRole('article')
+    fireEvent.click(within(first).getByRole('link'))
+    expect(
+      await screen.findByRole('link', { name: 'Back to watchlist' }),
+    ).toHaveAttribute('href', '/watchlist')
   })
 })

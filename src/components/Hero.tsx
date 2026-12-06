@@ -1,7 +1,83 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
-import { listProperties } from '../api'
-import { pillGhost, pillSolid } from './styles'
+import { Link, useNavigate } from 'react-router'
+import {
+  listProperties,
+  type Filters,
+  type ListingType,
+  type PropertyType,
+} from '../api'
+import { buildExploreSearch } from '../explore/searchParams'
+import { propertyTypeLabel } from '../lib/labels'
+import { inputClass, linkClass, pillSolid } from './styles'
+
+const lookingTo: [ListingType | '', string][] = [
+  ['', 'Buy or rent'],
+  ['sale', 'Buy'],
+  ['rent', 'Rent'],
+]
+
+const searchField =
+  'flex min-w-0 flex-1 flex-col gap-1.5 text-[13px] font-medium text-muted'
+
+/** A short search that opens the listings page with the chosen filters. */
+function QuickSearch() {
+  const navigate = useNavigate()
+  const [listing, setListing] = useState<ListingType | ''>('')
+  const [type, setType] = useState<PropertyType | ''>('')
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault()
+    const filters: Filters = {}
+    if (listing) filters.listing_type = listing
+    if (type) filters.property_type = type
+    navigate({
+      pathname: '/properties',
+      search: buildExploreSearch(filters, 'newest', 1),
+    })
+  }
+
+  return (
+    <form
+      role="search"
+      aria-label="Search properties"
+      onSubmit={submit}
+      className="flex max-w-[600px] flex-col gap-3 rounded-[20px] border border-line bg-white p-4 shadow-[0_14px_40px_rgba(42,38,38,0.06)] sm:flex-row sm:items-end"
+    >
+      <label className={searchField}>
+        Looking to
+        <select
+          className={inputClass}
+          value={listing}
+          onChange={(e) => setListing(e.target.value as ListingType | '')}
+        >
+          {lookingTo.map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className={searchField}>
+        Property type
+        <select
+          className={inputClass}
+          value={type}
+          onChange={(e) => setType(e.target.value as PropertyType | '')}
+        >
+          <option value="">Any</option>
+          {(Object.keys(propertyTypeLabel) as PropertyType[]).map((t) => (
+            <option key={t} value={t}>
+              {propertyTypeLabel[t]}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button type="submit" className={pillSolid}>
+        Search
+      </button>
+    </form>
+  )
+}
 
 interface Counts {
   all: number
@@ -80,14 +156,16 @@ function Hero() {
             Browse homes, apartments and land across Australia. Save the ones
             you like and see price and status changes as they happen.
           </p>
-          <div className="flex flex-wrap gap-3.5">
-            <Link to="/?listing_type=sale" className={pillSolid}>
+          <QuickSearch />
+          <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-[15px] text-muted">
+            <span>Or browse</span>
+            <Link to="/properties?listing_type=sale" className={linkClass}>
               Properties for sale
             </Link>
-            <Link to="/?listing_type=rent" className={pillGhost}>
+            <Link to="/properties?listing_type=rent" className={linkClass}>
               Properties for rent
             </Link>
-          </div>
+          </p>
           <ul
             aria-label="Listing counts"
             className="mt-8 flex gap-9 border-t border-line pt-5 text-sm text-muted"
