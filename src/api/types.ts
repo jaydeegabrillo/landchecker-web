@@ -29,6 +29,8 @@ export interface Property {
   images: PropertyImage[]
   /** The first image, or the API's placeholder when there are none. */
   cover_image_url: string
+  /** Google Maps link: pins latitude/longitude when set, else searches the address. */
+  map_url: string
   created_at: string
   updated_at: string
 }

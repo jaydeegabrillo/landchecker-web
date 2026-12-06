@@ -151,6 +151,30 @@ function Details({ property }: { property: Property }) {
           <p className="mt-3 text-lg text-muted">
             {p.address}, {p.suburb_or_city}
           </p>
+          <p className="mt-2 text-[15px]">
+            <a
+              href={p.map_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`inline-flex items-center gap-1.5 rounded-sm font-medium text-brand-text hover:underline ${focusRing}`}
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                className="size-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" />
+                <circle cx="12" cy="9.5" r="2.5" />
+              </svg>
+              View on map
+              <span className="sr-only">(opens in a new tab)</span>
+            </a>
+          </p>
           {p.description && (
             <>
               <h2 className="mt-10 mb-3 text-xl font-semibold">

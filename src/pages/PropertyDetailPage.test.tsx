@@ -61,6 +61,20 @@ describe('PropertyDetailPage', () => {
     expect(screen.getByText(/restored Victorian terrace/)).toBeInTheDocument()
   })
 
+  it('links to the location on Google Maps in a new tab', async () => {
+    renderAt('/properties/3')
+    const link = await screen.findByRole('link', {
+      name: /View on map/,
+    })
+    expect(link).toHaveAttribute(
+      'href',
+      'https://www.google.com/maps/search/?api=1&query=27+Rose+Lane%2C+Paddington',
+    )
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+    expect(link).toHaveAccessibleName(/opens in a new tab/)
+  })
+
   it('adds to and removes from the watchlist', async () => {
     logInAsJane()
     renderAt('/properties/3')
