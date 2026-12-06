@@ -1,6 +1,7 @@
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { pushFakeUpdate } from '../api/fakeApi'
+import { failBackend, pushPropertyUpdate } from '../test/fakeBackend'
+import { logInAsJane } from '../test/session'
 import { renderAt } from '../test/renderApp'
 
 async function cards() {
@@ -318,15 +319,30 @@ describe('PropertiesPage', () => {
   })
 
   it('shows an error state with a retry when the API fails', async () => {
-    window.history.pushState({}, '', '/properties?simulate=error')
-    renderAt('/properties?simulate=error')
+    failBackend()
+    renderAt('/properties')
     const alert = await screen.findByRole('alert')
     expect(
       within(alert).getByRole('button', { name: 'Try again' }),
     ).toBeInTheDocument()
   })
 
+  it('sends a logged-out visitor to log in from the heart, then back', async () => {
+    renderAt('/properties?listing_type=rent')
+    const [first] = await cards()
+    fireEvent.click(
+      within(first).getByRole('button', { name: 'Add to watchlist' }),
+    )
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Log in' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('Log in to save properties to your watchlist.'),
+    ).toBeInTheDocument()
+  })
+
   it('saves to the watchlist from a card without opening the property', async () => {
+    logInAsJane()
     renderAt('/properties')
     const [first] = await cards()
     fireEvent.click(
@@ -352,12 +368,12 @@ describe('PropertiesPage', () => {
       within(c).queryByText('Sunlit family home near the park'),
     )!
     act(() => {
-      pushFakeUpdate({
+      pushPropertyUpdate({
         id: 999,
         status: 'sold',
         changed_at: '2026-12-06T10:00:00Z',
       })
-      pushFakeUpdate({
+      pushPropertyUpdate({
         id: 1,
         status: 'under_offer',
         changed_at: '2026-12-06T10:00:00Z',
@@ -382,7 +398,7 @@ describe('PropertiesPage', () => {
     renderAt('/properties')
     await cards()
     act(() => {
-      pushFakeUpdate({
+      pushPropertyUpdate({
         id: 1,
         status: 'under_offer',
         changed_at: '2026-12-06T10:00:00Z',
@@ -405,7 +421,7 @@ describe('PropertiesPage', () => {
       within(c).queryByText('Sunlit family home near the park'),
     )!
     act(() => {
-      pushFakeUpdate({
+      pushPropertyUpdate({
         id: 1,
         discount_price: 1400000,
         changed_at: '2026-12-06T10:00:00Z',

@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
@@ -47,6 +48,11 @@ type AccountChanges = { name?: string; email?: string; password?: string }
 
 interface AuthValue {
   user: User | null
+  token: string | null
+  /** Runs a call with the token; a 401 ends the session. Rejects when logged out. */
+  authed<T>(call: (token: string) => Promise<T>): Promise<T>
+  /** Listens to UserChannel messages; returns a function that stops. */
+  onUserMessage(listener: (message: unknown) => void): () => void
   logIn(email: string, password: string): Promise<void>
   /** Signs up, then logs in. "created" means the account exists but login failed. */
   register(
@@ -115,9 +121,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(timer)
   }, [expiresAt, clear])
 
+  // UserChannel messages (watchlist changes made in other tabs and devices).
+  const userListeners = useRef(new Set<(message: unknown) => void>())
+  const onUserMessage = useCallback((listener: (message: unknown) => void) => {
+    userListeners.current.add(listener)
+    return () => {
+      userListeners.current.delete(listener)
+    }
+  }, [])
+
   useEffect(() => {
     if (!token) return
-    return connectCable(token, { onSignedOut: clear })
+    return connectCable({
+      token,
+      channels: {
+        UserChannel: (m) => userListeners.current.forEach((l) => l(m)),
+      },
+      onSignedOut: clear,
+    })
   }, [token, clear])
 
   // Runs an authenticated call; a 401 means the session is over.
@@ -137,6 +158,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AuthValue>(
     () => ({
       user: session?.user ?? null,
+      token: session?.token ?? null,
+      authed: (call) => authed((s) => call(s.token)),
+      onUserMessage,
       async logIn(email, password) {
         setSession(await apiLogIn(email, password))
       },
@@ -170,7 +194,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         clear()
       },
     }),
-    [session, clear, authed],
+    [session, clear, authed, onUserMessage],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

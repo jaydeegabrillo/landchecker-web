@@ -1,4 +1,5 @@
 import { vi } from 'vitest'
+import { handleBackend } from './fakeBackend'
 
 export type Reply = {
   status?: number
@@ -8,6 +9,7 @@ export type Reply = {
 export type Call = {
   method: string
   path: string
+  query: URLSearchParams
   body: unknown
   headers: Headers
 }
@@ -15,7 +17,9 @@ type Route = Reply | ((call: Call) => Reply | Promise<Reply>)
 
 /**
  * Stubs fetch with replies keyed by "METHOD /path", and records every call.
- * An unlisted route fails the request loudly, so no test reaches the network.
+ * Listing and watchlist requests a test does not list go to the test backend
+ * (fakeBackend.ts); any other unlisted route fails the request loudly, so no
+ * test reaches the network.
  */
 export function mockApi(routes: Record<string, Route>) {
   const calls: Call[] = []
@@ -24,13 +28,18 @@ export function mockApi(routes: Record<string, Route>) {
     const call: Call = {
       method: init?.method ?? 'GET',
       path: url.pathname,
+      query: url.searchParams,
       body: init?.body ? JSON.parse(String(init.body)) : undefined,
       headers: new Headers(init?.headers),
     }
     calls.push(call)
     const route = routes[`${call.method} ${call.path}`]
-    if (!route) throw new Error(`Unmocked request: ${call.method} ${call.path}`)
-    const reply = typeof route === 'function' ? await route(call) : route
+    const reply = route
+      ? typeof route === 'function'
+        ? await route(call)
+        : route
+      : handleBackend(call, url.searchParams)
+    if (!reply) throw new Error(`Unmocked request: ${call.method} ${call.path}`)
     return new Response(
       reply.body === undefined ? null : JSON.stringify(reply.body),
       {

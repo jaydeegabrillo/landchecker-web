@@ -104,7 +104,12 @@ describe('RegisterPage', () => {
     await waitFor(() =>
       expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/),
     )
-    expect(calls.map((c) => `${c.method} ${c.path}`)).toEqual([
+    // The home page then loads listings; only the account calls matter here.
+    const accountCalls = calls.filter(
+      (c) =>
+        !['/properties', '/watchlist_items'].some((p) => c.path.startsWith(p)),
+    )
+    expect(accountCalls.map((c) => `${c.method} ${c.path}`)).toEqual([
       'POST /users',
       'POST /login',
     ])

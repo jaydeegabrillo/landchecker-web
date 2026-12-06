@@ -15,6 +15,7 @@ describe('cableUrl', () => {
     expect(cableUrl('https://api.example.com', 't')).toBe(
       'wss://api.example.com/cable?token=t',
     )
+    expect(cableUrl('http://localhost:3000')).toBe('ws://localhost:3000/cable')
   })
 })
 
@@ -22,7 +23,11 @@ describe('connectCable', () => {
   afterEach(() => vi.useRealTimers())
 
   it('subscribes to UserChannel after the welcome', () => {
-    const stop = connectCable('tok', { onSignedOut: vi.fn() })
+    const stop = connectCable({
+      token: 'tok',
+      channels: { UserChannel: vi.fn() },
+      onSignedOut: vi.fn(),
+    })
     const ws = FakeWebSocket.latest()!
     expect(ws.url).toBe('ws://localhost:3000/cable?token=tok')
     ws.open()
@@ -34,7 +39,11 @@ describe('connectCable', () => {
 
   it('passes UserChannel messages on, and ignores pings and confirmations', () => {
     const onMessage = vi.fn()
-    const stop = connectCable('tok', { onSignedOut: vi.fn(), onMessage })
+    const stop = connectCable({
+      token: 'tok',
+      channels: { UserChannel: onMessage },
+      onSignedOut: vi.fn(),
+    })
     const ws = FakeWebSocket.latest()!
     ws.open()
     ws.receive({ type: 'welcome' })
@@ -51,7 +60,11 @@ describe('connectCable', () => {
 
   it('signs out when the server says not to reconnect', () => {
     const onSignedOut = vi.fn()
-    connectCable('tok', { onSignedOut })
+    connectCable({
+      token: 'tok',
+      channels: { UserChannel: vi.fn() },
+      onSignedOut,
+    })
     const ws = FakeWebSocket.latest()!
     ws.open()
     ws.receive({ type: 'disconnect', reason: 'unauthorized', reconnect: false })
@@ -63,7 +76,11 @@ describe('connectCable', () => {
   it('reconnects 3 seconds after any other close', () => {
     vi.useFakeTimers()
     const onSignedOut = vi.fn()
-    const stop = connectCable('tok', { onSignedOut })
+    const stop = connectCable({
+      token: 'tok',
+      channels: { UserChannel: vi.fn() },
+      onSignedOut,
+    })
     const first = FakeWebSocket.latest()!
     first.open()
     first.receive({ type: 'disconnect', reason: 'remote', reconnect: true })
@@ -76,9 +93,42 @@ describe('connectCable', () => {
     stop()
   })
 
+  it('connects without a token for public channels', () => {
+    const stop = connectCable({
+      channels: { PropertyUpdatesChannel: vi.fn() },
+    })
+    expect(FakeWebSocket.latest()!.url).toBe('ws://localhost:3000/cable')
+    stop()
+  })
+
+  it('subscribes to every channel and passes each its own messages', () => {
+    const onUser = vi.fn()
+    const onUpdates = vi.fn()
+    const stop = connectCable({
+      token: 'tok',
+      channels: { UserChannel: onUser, PropertyUpdatesChannel: onUpdates },
+    })
+    const ws = FakeWebSocket.latest()!
+    ws.open()
+    ws.receive({ type: 'welcome' })
+    const updates = JSON.stringify({ channel: 'PropertyUpdatesChannel' })
+    expect(ws.sent).toEqual([
+      SUBSCRIBE,
+      { command: 'subscribe', identifier: updates },
+    ])
+    ws.receive({ identifier: updates, message: { id: 5 } })
+    expect(onUpdates).toHaveBeenCalledWith({ id: 5 })
+    expect(onUser).not.toHaveBeenCalled()
+    stop()
+  })
+
   it('closes and stops reconnecting when stopped', () => {
     vi.useFakeTimers()
-    const stop = connectCable('tok', { onSignedOut: vi.fn() })
+    const stop = connectCable({
+      token: 'tok',
+      channels: { UserChannel: vi.fn() },
+      onSignedOut: vi.fn(),
+    })
     const ws = FakeWebSocket.latest()!
     ws.open()
     stop()

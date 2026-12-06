@@ -30,7 +30,9 @@ describe('session', () => {
     renderAt('/')
     const account = await screen.findByRole('link', { name: /^Account/ })
     await waitFor(() => expect(account).toHaveTextContent('Jane'))
-    expect(calls[0].headers.get('Authorization')).toBe('Bearer tok-123')
+    expect(
+      calls.find((c) => c.path === '/users/7')!.headers.get('Authorization'),
+    ).toBe('Bearer tok-123')
     await waitFor(() =>
       expect(
         JSON.parse(localStorage.getItem('landchecker.session')!).user.name,
@@ -52,22 +54,22 @@ describe('session', () => {
 
   it('ignores an expired stored session without calling the API', () => {
     seedSession({ expiresAt: new Date(Date.now() - 1000).toISOString() })
-    const fetchSpy = vi.spyOn(globalThis, 'fetch')
+    const { calls } = mockApi({})
     renderAt('/')
     expect(screen.getByRole('link', { name: 'Log in' })).toBeInTheDocument()
-    expect(fetchSpy).not.toHaveBeenCalled()
+    expect(calls.some((c) => c.path.startsWith('/users'))).toBe(false)
   })
 
   it('opens the websocket with the token while logged in', async () => {
     await openAccount()
-    expect(FakeWebSocket.latest()!.url).toBe(
+    expect(FakeWebSocket.withToken()!.url).toBe(
       'ws://localhost:3000/cable?token=tok-123',
     )
   })
 
   it('logs out here when the server ends the session elsewhere', async () => {
     await openAccount()
-    const ws = FakeWebSocket.latest()!
+    const ws = FakeWebSocket.withToken()!
     act(() => {
       ws.open()
       ws.receive({
@@ -172,7 +174,7 @@ describe('AccountPage', () => {
       calls.some((c) => c.method === 'DELETE' && c.path === '/logout'),
     ).toBe(true)
     expect(localStorage.getItem('landchecker.session')).toBeNull()
-    expect(FakeWebSocket.latest()!.closed).toBe(true)
+    expect(FakeWebSocket.withToken()!.closed).toBe(true)
   })
 
   it('still logs out here when the server cannot be reached', async () => {

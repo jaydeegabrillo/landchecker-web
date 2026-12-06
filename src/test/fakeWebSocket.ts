@@ -43,6 +43,10 @@ export class FakeWebSocket {
   static latest(): FakeWebSocket | undefined {
     return FakeWebSocket.instances[FakeWebSocket.instances.length - 1]
   }
+  /** The newest logged-in socket (the app also keeps an anonymous one open). */
+  static withToken(): FakeWebSocket | undefined {
+    return FakeWebSocket.instances.findLast((ws) => ws.url.includes('token='))
+  }
   static reset() {
     FakeWebSocket.instances = []
   }

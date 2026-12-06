@@ -1,7 +1,10 @@
 import { useState } from 'react'
+import { useLocation, useNavigate } from 'react-router'
 import type { Property } from '../api'
 import { useWatchlist } from '../watchlist/WatchlistContext'
 import { focusRing, pillOutline, pillSolid } from './styles'
+
+const LOGIN_NOTICE = 'Log in to save properties to your watchlist.'
 
 function Heart({ filled }: { filled: boolean }) {
   return (
@@ -28,12 +31,21 @@ function WatchlistToggle({
   property: Property
   variant: 'icon' | 'button'
 }) {
-  const { isSaved, toggle } = useWatchlist()
+  const { isSaved, toggle, loggedIn } = useWatchlist()
+  const navigate = useNavigate()
+  const { pathname, search } = useLocation()
   const [busy, setBusy] = useState(false)
   const saved = isSaved(property.id)
   const label = saved ? 'Remove from watchlist' : 'Add to watchlist'
 
   async function onClick() {
+    // The watchlist belongs to an account: log in, then come back here.
+    if (!loggedIn) {
+      navigate('/login', {
+        state: { from: pathname + search, notice: LOGIN_NOTICE },
+      })
+      return
+    }
     setBusy(true)
     try {
       await toggle(property)

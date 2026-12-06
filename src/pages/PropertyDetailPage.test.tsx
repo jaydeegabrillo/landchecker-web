@@ -1,21 +1,39 @@
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { addToWatchlist } from '../api'
-import { pushFakeUpdate } from '../api/fakeApi'
+import {
+  failBackend,
+  pushPropertyUpdate,
+  seedWatchlist,
+} from '../test/fakeBackend'
+import { logInAsJane } from '../test/session'
 import { renderAt } from '../test/renderApp'
 
 const TITLE = 'Character terrace in a leafy street'
 
 describe('PropertyDetailPage', () => {
-  it('shows decorative property art above the title', async () => {
+  it('shows the first photo above the title, with thumbnails to switch', async () => {
     renderAt('/properties/3')
     const title = await screen.findByRole('heading', { level: 1, name: TITLE })
-    const art = document.querySelector('[data-testid="property-art"] svg')
-    expect(art).not.toBeNull()
-    expect(art?.getAttribute('aria-hidden')).toBe('true')
+    const photo = screen.getByRole('img', { name: `${TITLE}, photo 1` })
     expect(
-      art!.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING,
+      photo.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy()
+    const thumbs = within(screen.getByRole('list', { name: 'Photos' }))
+    expect(
+      thumbs.getByRole('button', { name: 'Show photo 1 of 2' }),
+    ).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(thumbs.getByRole('button', { name: 'Show photo 2 of 2' }))
+    expect(
+      screen.getByRole('img', { name: `${TITLE}, photo 2` }),
+    ).toHaveAttribute('src', 'https://img.example.com/3-1.jpg')
+  })
+
+  it('shows decorative property art when the listing has no photos', async () => {
+    renderAt('/properties/2')
+    await screen.findByRole('heading', { level: 1 })
+    const art = document.querySelector('[data-testid="property-art"] svg')
+    expect(art?.getAttribute('aria-hidden')).toBe('true')
+    expect(screen.queryByRole('list', { name: 'Photos' })).toBeNull()
   })
 
   it('shows the full details of a property', async () => {
@@ -24,9 +42,7 @@ describe('PropertyDetailPage', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: TITLE }),
     ).toBeInTheDocument()
-    expect(
-      screen.getByText('27 Rose Lane, Paddington NSW 2021'),
-    ).toBeInTheDocument()
+    expect(screen.getByText('27 Rose Lane, Paddington')).toBeInTheDocument()
     expect(screen.getByTestId('price')).toHaveTextContent('$2,190,000')
     expect(screen.getByText('$2,350,000').tagName).toBe('S')
     const facts = screen.getByRole('list', { name: 'Property facts' })
@@ -44,6 +60,7 @@ describe('PropertyDetailPage', () => {
   })
 
   it('adds to and removes from the watchlist', async () => {
+    logInAsJane()
     renderAt('/properties/3')
     fireEvent.click(
       await screen.findByRole('button', { name: /Add to watchlist/ }),
@@ -71,8 +88,8 @@ describe('PropertyDetailPage', () => {
   )
 
   it('shows an error state with a retry when the API fails', async () => {
-    window.history.pushState({}, '', '/properties/3?simulate=error')
-    renderAt('/properties/3?simulate=error')
+    failBackend()
+    renderAt('/properties/3')
     const alert = await screen.findByRole('alert')
     expect(
       within(alert).getByRole('button', { name: 'Try again' }),
@@ -83,7 +100,7 @@ describe('PropertyDetailPage', () => {
     renderAt('/properties/3')
     await screen.findByRole('heading', { level: 1, name: TITLE })
     act(() => {
-      pushFakeUpdate({
+      pushPropertyUpdate({
         id: 3,
         discount_price: 2100000,
         changed_at: '2026-12-06T10:00:00Z',
@@ -120,7 +137,8 @@ describe('PropertyDetailPage', () => {
   })
 
   it('links back to the watchlist when opened from it', async () => {
-    await addToWatchlist(3)
+    logInAsJane()
+    seedWatchlist(3)
     renderAt('/watchlist')
     const [first] = await screen.findAllByRole('article')
     fireEvent.click(within(first).getByRole('link'))

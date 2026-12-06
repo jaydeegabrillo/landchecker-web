@@ -1,11 +1,12 @@
-// The /cable WebSocket (ActionCable protocol) for the logged-in person.
+// The API's /cable WebSocket (ActionCable protocol).
 import { apiUrl } from '../config'
 
-const USER_CHANNEL = JSON.stringify({ channel: 'UserChannel' })
 const RECONNECT_MS = 3000
 
-export function cableUrl(base: string, token: string): string {
-  return `${base.replace(/^http/, 'ws')}/cable?token=${encodeURIComponent(token)}`
+/** The socket address; with no token the visitor is anonymous. */
+export function cableUrl(base: string, token?: string): string {
+  const url = `${base.replace(/^http/, 'ws')}/cable`
+  return token ? `${url}?token=${encodeURIComponent(token)}` : url
 }
 
 type CableMessage = {
@@ -16,21 +17,30 @@ type CableMessage = {
 }
 
 /**
- * Opens the socket and subscribes to UserChannel. When the server says not to
+ * Opens the socket and, after the server's welcome, subscribes to each
+ * channel, passing it that channel's messages. Without a token only public
+ * channels (PropertyUpdatesChannel) are allowed. When the server says not to
  * reconnect (the token was revoked or expired, or the account was deleted),
  * calls onSignedOut and stops. Any other close reconnects after 3 seconds.
  * Returns a function that closes the socket for good.
  */
-export function connectCable(
-  token: string,
-  handlers: { onSignedOut: () => void; onMessage?: (m: unknown) => void },
-): () => void {
+export function connectCable(opts: {
+  token?: string
+  channels: Record<string, (message: unknown) => void>
+  onSignedOut?: () => void
+}): () => void {
+  const byIdentifier = new Map(
+    Object.entries(opts.channels).map(([channel, onMessage]) => [
+      JSON.stringify({ channel }),
+      onMessage,
+    ]),
+  )
   let stopped = false
   let socket: WebSocket | null = null
   let timer: ReturnType<typeof setTimeout> | undefined
 
   function open() {
-    const ws = new WebSocket(cableUrl(apiUrl, token))
+    const ws = new WebSocket(cableUrl(apiUrl, opts.token))
     socket = ws
     ws.onmessage = (event) => {
       let data: CableMessage
@@ -40,14 +50,13 @@ export function connectCable(
         return
       }
       if (data.type === 'welcome') {
-        ws.send(
-          JSON.stringify({ command: 'subscribe', identifier: USER_CHANNEL }),
-        )
+        for (const identifier of byIdentifier.keys())
+          ws.send(JSON.stringify({ command: 'subscribe', identifier }))
       } else if (data.type === 'disconnect' && data.reconnect === false) {
         stopped = true
-        handlers.onSignedOut()
-      } else if (data.type === undefined && data.identifier === USER_CHANNEL) {
-        handlers.onMessage?.(data.message)
+        opts.onSignedOut?.()
+      } else if (data.type === undefined && data.identifier) {
+        byIdentifier.get(data.identifier)?.(data.message)
       }
     }
     ws.onclose = () => {

@@ -2,25 +2,42 @@ export type ListingType = 'sale' | 'rent'
 export type PropertyType = 'house' | 'apartment' | 'townhouse' | 'unit' | 'land'
 export type PropertyStatus = 'available' | 'under_offer' | 'sold' | 'leased'
 
-export interface Address {
-  street: string
-  suburb: string
-  state: string
-  postcode: string
+export interface PropertyImage {
+  id: number
+  url: string
+  alt_text: string | null
+  position: number
 }
 
+/** A listing as GET /properties returns it. */
 export interface Property {
   id: number
   title: string
-  description: string
-  address: Address
+  description: string | null
+  /** The street address, e.g. "14 Lennox St". */
+  address: string
+  suburb_or_city: string
   price: number
   discount_price: number | null
   rooms: number
   property_type: PropertyType
   listing_type: ListingType
   status: PropertyStatus
-  listed_at: string
+  latitude: number | null
+  longitude: number | null
+  /** In display order; may be empty. */
+  images: PropertyImage[]
+  /** The first image, or the API's placeholder when there are none. */
+  cover_image_url: string
+  created_at: string
+  updated_at: string
+}
+
+/** A saved property, as GET /watchlist_items returns it. */
+export interface WatchlistItem {
+  id: number
+  created_at: string
+  property: Property
 }
 
 export interface Filters {

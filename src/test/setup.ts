@@ -1,17 +1,19 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterEach, beforeEach, vi } from 'vitest'
-import { configureFakeApi, resetFakeApi } from '../api/fakeApi'
+import { resetBackend } from './fakeBackend'
 import { FakeWebSocket } from './fakeWebSocket'
+import { mockApi } from './mockApi'
 
 beforeEach(() => {
-  configureFakeApi({ delayMs: 0, scheduledUpdates: [] })
   vi.stubGlobal('WebSocket', FakeWebSocket)
+  // Listing and watchlist requests answer from the test backend.
+  mockApi({})
 })
 
 afterEach(() => {
   cleanup()
-  resetFakeApi()
+  resetBackend()
   FakeWebSocket.reset()
   localStorage.clear()
   window.history.replaceState({}, '', '/')

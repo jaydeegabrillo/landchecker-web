@@ -1,6 +1,5 @@
-// The only module screens import data from. Accounts use the Rails API;
-// properties, the watchlist and live updates still use the fake until the
-// API has endpoints for them.
+// The only module screens import data from. Everything comes from
+// landchecker-api; live updates arrive over its websocket (see live/).
 export {
   PAGE_SIZE,
   addToWatchlist,
@@ -8,8 +7,7 @@ export {
   getWatchlist,
   listProperties,
   removeFromWatchlist,
-  subscribeToPropertyUpdates,
-} from './fakeApi'
+} from './propertiesApi'
 export {
   deleteUser,
   getUser,

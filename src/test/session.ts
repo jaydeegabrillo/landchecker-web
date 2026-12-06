@@ -1,5 +1,5 @@
 import type { Session } from '../api'
-import { jane } from './mockApi'
+import { jane, mockApi } from './mockApi'
 
 /** Stores a logged-in session for jane, as if from an earlier visit. */
 export function seedSession(overrides: Partial<Session> = {}): Session {
@@ -10,6 +10,16 @@ export function seedSession(overrides: Partial<Session> = {}): Session {
     ...overrides,
   }
   localStorage.setItem('landchecker.session', JSON.stringify(session))
+  return session
+}
+
+/**
+ * Jane is logged in from an earlier visit, and the API confirms her session.
+ * Call before any other mockApi in the test (a later call replaces this one).
+ */
+export function logInAsJane(): Session {
+  const session = seedSession()
+  mockApi({ 'GET /users/7': { body: jane } })
   return session
 }
 

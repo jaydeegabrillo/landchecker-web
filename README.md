@@ -9,29 +9,33 @@ The customer-facing frontend for Landchecker: search property listings (for sale
 | `/`                   | Home: a quick search (buy or rent, property type), browse by property type, the latest listings and how it works. An old filtered home address such as `/?listing_type=sale` opens the listings page.                                                                                              |
 | `/properties`         | Listings: filters in a left sidebar (listing type, property type, rooms and price, using the discount price when there is one), sort, and page through results. On small screens the filters open from a Filters button. Filters live in the address, so refresh, Back and shared links keep them. |
 | `/properties/:id`     | Property details, with add/remove from the watchlist and a link back to where you came from                                                                                                                                                                                                        |
-| `/watchlist`          | Saved properties, with remove and an empty state                                                                                                                                                                                                                                                   |
+| `/watchlist`          | Your saved properties (needs a login), with remove and an empty state                                                                                                                                                                                                                              |
 | `/login`, `/register` | Log in and sign up with the API, with validation, loading, error and rate-limit messages                                                                                                                                                                                                           |
 | `/account`            | Your account: change your name, email or password, log out, or delete the account                                                                                                                                                                                                                  |
 | anything else         | Page not found (also for an unknown property id)                                                                                                                                                                                                                                                   |
 
-### What is real and what is sample data
+### Where the data comes from
 
-Accounts use landchecker-api (`src/api/authApi.ts`): signing up, logging in and out, and the account page. The token is kept in the browser's local storage for its 24 hours, so a reload keeps you logged in. While you're logged in, the app holds the API's `/cable` websocket open on `UserChannel`. If you log out or change your password in another tab or device, or the account is deleted, this tab logs out too.
+Everything comes from landchecker-api. Screens import only from `src/api`.
 
-The API has no property or watchlist endpoints yet, so Explore, property details, the watchlist and live price updates still run on sample data through a fake in `src/api/fakeApi.ts`. Screens import only from `src/api`, so each of those switches over there when its endpoint exists. Nothing in the sample data is kept after a reload, so the watchlist starts empty again.
+- **Listings** (`src/api/propertiesApi.ts`): `GET /properties` with the filters, sort and a page of 9, and `GET /properties/:id`. Cards show each listing's first photo, and the details page has every photo with thumbnails. A listing without photos shows an orange line drawing of its property type.
+- **Accounts** (`src/api/authApi.ts`): sign up, log in and out, and the account page. The token is kept in the browser's local storage for its 24 hours, so a reload keeps you logged in.
+- **Watchlist**: `/watchlist_items`, kept with your account, so it needs a login. Logged out, the heart sends you to log in and back, and `/watchlist` asks you to log in.
+- **Live updates** come over the API's `/cable` websocket:
+  - `PropertyUpdatesChannel` (public, logged in or not): when a listing's price, discount or status changes, its card and details show "Price dropped", "Now under offer" and so on.
+  - `UserChannel` (while logged in): saves and removes made in another tab or device appear here. If you log out or change your password elsewhere, or the account is deleted, this tab logs out too.
 
-A few seconds after a page opens, the fake sends two live updates (a price drop and a status change), so the "Price dropped" and "Now under offer" badges can be seen.
+To try it, run the API's seeds and log in as `jane@example.com` with the password `password123`. She already has three saved properties. To see a live update, log in as `john@example.com` (same password, the agent who listed most samples) in Swagger at http://localhost:3000/api-docs and `PATCH /properties/{id}` with a new `discount_price`.
 
 To see the error states:
 
 - Log in with a wrong password: "Invalid email or password". Six tries for one email within 3 minutes shows the rate-limit message.
 - Sign up with an email that already has an account: "Email has already been taken".
-- Stop the API and log in: "Can't reach the server".
-- Add `?simulate=error` to a sample-data page's address (for example http://localhost:5173/properties?simulate=error): the page's data fails to load and shows "Try again".
+- Stop the API: logging in says "Can't reach the server", and listings, details and the watchlist show "Try again".
 
 ### Look
 
-White and orange only, with no dark backgrounds. The colours live in the `@theme` block in `src/index.css`. The Outfit font is bundled with the app (`@fontsource-variable/outfit`), so no font requests go to Google. Until there are real photos, cards show orange line drawings for each property type.
+White and orange only, with no dark backgrounds. The colours live in the `@theme` block in `src/index.css`. The Outfit font is bundled with the app (`@fontsource-variable/outfit`), so no font requests go to Google.
 
 ## Prerequisites
 
@@ -43,7 +47,7 @@ Docker with Compose. You do not need Node installed.
 docker compose up --build
 ```
 
-Start landchecker-api as well (see its README) so that signing up and logging in work. It runs on http://localhost:3000.
+Start landchecker-api as well (see its README). The app gets all its data from it on http://localhost:3000.
 
 Open http://localhost:5173. Editing a file in `src/` updates the browser without a restart. File polling is on, so this also works on Windows.
 
@@ -93,4 +97,4 @@ Vite embeds `VITE_API_URL` when it builds, so build the image once per API addre
 
 ## Connecting to the API
 
-The browser calls the API directly, so `landchecker-api` has to allow this app's origin. Its `feature/users-auth` branch already does: `config/initializers/cors.rb` allows `http://localhost:5173` by default, and other addresses can be added with `CORS_ORIGINS` (comma separated). Nothing in this repo changes the API.
+The browser calls the API directly, so `landchecker-api` has to allow this app's origin. It already does: its `config/initializers/cors.rb` allows `http://localhost:5173` by default, and other addresses can be added with `CORS_ORIGINS` (comma separated). Nothing in this repo changes the API.

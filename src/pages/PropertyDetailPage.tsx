@@ -4,7 +4,7 @@ import { ApiError, getProperty, type Property } from '../api'
 import { ListingTypeBadge, LiveBadge } from '../components/Badges'
 import { ErrorMessage, Loading } from '../components/LoadState'
 import PriceTag from '../components/PriceTag'
-import PropertyArt from '../components/PropertyArt'
+import PropertyPhoto from '../components/PropertyPhoto'
 import { cardClass, focusRing } from '../components/styles'
 import WatchlistToggle from '../components/WatchlistToggle'
 import { listingTypeLabel, propertyTypeLabel, statusLabel } from '../lib/labels'
@@ -20,6 +20,10 @@ type Load =
 function backTarget(state: unknown): string {
   const from = (state as { from?: unknown } | null)?.from
   return typeof from === 'string' && from.startsWith('/') ? from : '/properties'
+}
+
+function photoAlt(p: Property, index: number): string {
+  return p.images[index]?.alt_text || `${p.title}, photo ${index + 1}`
 }
 
 function backLabel(target: string): string {
@@ -85,6 +89,8 @@ function PropertyDetailPage() {
 
 function Details({ property }: { property: Property }) {
   const { shown: p, change } = useLiveProperty(property)
+  const [photoIndex, setPhotoIndex] = useState(0)
+  const photo = p.images[photoIndex]
   const facts: [string, string][] = [
     ['Rooms', String(p.rooms)],
     ['Property type', propertyTypeLabel[p.property_type]],
@@ -97,30 +103,62 @@ function Details({ property }: { property: Property }) {
         data-testid="property-art"
         className="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-3xl bg-linear-160 from-tint to-tint-2 sm:aspect-[16/7]"
       >
-        <PropertyArt
-          type={p.property_type}
-          className="w-[46%] max-w-[360px] sm:w-[28%]"
+        <PropertyPhoto
+          property={p}
+          image={photo}
+          alt={photo ? photoAlt(p, photoIndex) : ''}
+          artClassName="w-[46%] max-w-[360px] sm:w-[28%]"
         />
         <div className="absolute top-4 left-4 flex flex-wrap gap-1.5 sm:top-5 sm:left-5">
           <ListingTypeBadge type={p.listing_type} />
           {change && <LiveBadge text={change} />}
         </div>
       </div>
+      {p.images.length > 1 && (
+        <ul
+          aria-label="Photos"
+          className="mt-3 flex gap-2 overflow-x-auto pb-1"
+        >
+          {p.images.map((image, i) => (
+            <li key={image.id} className="shrink-0">
+              <button
+                type="button"
+                aria-label={`Show photo ${i + 1} of ${p.images.length}`}
+                aria-pressed={i === photoIndex}
+                onClick={() => setPhotoIndex(i)}
+                className={`relative block h-16 w-24 cursor-pointer overflow-hidden rounded-xl border-2 sm:h-20 sm:w-28 ${
+                  i === photoIndex ? 'border-brand' : 'border-transparent'
+                } ${focusRing}`}
+              >
+                <img
+                  src={image.url}
+                  alt=""
+                  loading="lazy"
+                  className="size-full object-cover"
+                />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       <div className="mt-8 grid gap-8 sm:mt-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
         <div>
           <h1 className="text-3xl leading-tight font-bold tracking-tight sm:text-[40px]">
             {p.title}
           </h1>
           <p className="mt-3 text-lg text-muted">
-            {p.address.street}, {p.address.suburb} {p.address.state}{' '}
-            {p.address.postcode}
+            {p.address}, {p.suburb_or_city}
           </p>
-          <h2 className="mt-10 mb-3 text-xl font-semibold">
-            About this property
-          </h2>
-          <p className="max-w-prose text-[17px] leading-relaxed">
-            {p.description}
-          </p>
+          {p.description && (
+            <>
+              <h2 className="mt-10 mb-3 text-xl font-semibold">
+                About this property
+              </h2>
+              <p className="max-w-prose text-[17px] leading-relaxed">
+                {p.description}
+              </p>
+            </>
+          )}
         </div>
         <aside className={`${cardClass} h-fit space-y-6 p-6 sm:p-7`}>
           <PriceTag property={p} size="lg" />

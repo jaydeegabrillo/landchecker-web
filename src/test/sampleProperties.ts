@@ -3,9 +3,9 @@ import type {
   Property,
   PropertyStatus,
   PropertyType,
-} from './types'
+} from '../api/types'
 
-// Sample listings for the fake API. Lower ids are listed more recently, so
+// Sample listings for the test backend. Lower ids are listed more recently, so
 // ids 1–9 make up the first page of the default "newest" sort.
 
 type Row = [
@@ -513,17 +513,21 @@ const today = new Date('2026-12-06T00:00:00Z')
 function daysBefore(days: number): string {
   const d = new Date(today)
   d.setUTCDate(d.getUTCDate() - days)
-  return d.toISOString().slice(0, 10)
+  return d.toISOString()
 }
 
+export const PLACEHOLDER_IMAGE =
+  'https://placehold.co/800x600/png?text=No+photo'
+
+/** In the API's JSON shape. Odd ids have two photos; even ids have none. */
 export const sampleProperties: Property[] = rows.map(
   ([
     id,
     title,
     street,
     suburb,
-    state,
-    postcode,
+    ,
+    ,
     listing_type,
     property_type,
     rooms,
@@ -532,17 +536,34 @@ export const sampleProperties: Property[] = rows.map(
     status,
     daysAgo,
     description,
-  ]) => ({
-    id,
-    title,
-    description,
-    address: { street, suburb, state, postcode },
-    price,
-    discount_price,
-    rooms,
-    property_type,
-    listing_type,
-    status,
-    listed_at: daysBefore(daysAgo),
-  }),
+  ]) => {
+    const images =
+      id % 2 === 1
+        ? [0, 1].map((position) => ({
+            id: id * 10 + position,
+            url: `https://img.example.com/${id}-${position}.jpg`,
+            alt_text: `${title}, photo ${position + 1}`,
+            position,
+          }))
+        : []
+    return {
+      id,
+      title,
+      description,
+      address: street,
+      suburb_or_city: suburb,
+      price,
+      discount_price,
+      rooms,
+      property_type,
+      listing_type,
+      status,
+      latitude: null,
+      longitude: null,
+      images,
+      cover_image_url: images[0]?.url ?? PLACEHOLDER_IMAGE,
+      created_at: daysBefore(daysAgo),
+      updated_at: daysBefore(daysAgo),
+    }
+  },
 )

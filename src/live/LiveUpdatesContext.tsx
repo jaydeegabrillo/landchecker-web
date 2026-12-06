@@ -8,11 +8,8 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import {
-  subscribeToPropertyUpdates,
-  type Property,
-  type PropertyUpdate,
-} from '../api'
+import type { Property, PropertyUpdate } from '../api'
+import { connectCable } from '../auth/cable'
 import { applyUpdate, describeUpdate } from './useLiveUpdates'
 
 interface LiveValue {
@@ -23,8 +20,9 @@ interface LiveValue {
 const LiveUpdatesContext = createContext<LiveValue | null>(null)
 
 /**
- * One live-update subscription for the whole session (as ActionCable will
- * be). Remembers each property as the user first saw it, so a change badge
+ * One live-update subscription for the whole session: the API's public
+ * PropertyUpdatesChannel, on its own anonymous socket so it works logged out
+ * too. Remembers each property as the user first saw it, so a change badge
  * stays visible on every page and after reloads, not just until the next
  * fetch returns the already-changed data.
  */
@@ -36,13 +34,19 @@ export function LiveUpdatesProvider({ children }: { children: ReactNode }) {
 
   useEffect(
     () =>
-      subscribeToPropertyUpdates((u) =>
-        setUpdates((prev) => {
-          const next = new Map(prev)
-          next.set(u.id, { ...prev.get(u.id), ...u })
-          return next
-        }),
-      ),
+      connectCable({
+        channels: {
+          PropertyUpdatesChannel: (m) => {
+            if (typeof (m as PropertyUpdate)?.id !== 'number') return
+            const u = m as PropertyUpdate
+            setUpdates((prev) => {
+              const next = new Map(prev)
+              next.set(u.id, { ...prev.get(u.id), ...u })
+              return next
+            })
+          },
+        },
+      }),
     [],
   )
 

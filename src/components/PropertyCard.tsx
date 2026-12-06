@@ -4,7 +4,7 @@ import { propertyTypeLabel, roomsText } from '../lib/labels'
 import { useLiveProperty } from '../live/LiveUpdatesContext'
 import { ListingTypeBadge, LiveBadge, StatusBadge } from './Badges'
 import PriceTag from './PriceTag'
-import PropertyArt from './PropertyArt'
+import PropertyPhoto from './PropertyPhoto'
 import { focusRing } from './styles'
 import WatchlistToggle from './WatchlistToggle'
 
@@ -25,9 +25,9 @@ function PropertyCard({
     <article className="group flex flex-col overflow-hidden rounded-[20px] border border-line bg-white transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(255,94,56,0.14)]">
       <div
         data-testid="property-art"
-        className="relative grid aspect-[4/3] place-items-center bg-linear-160 from-tint to-tint-2"
+        className="relative grid aspect-[4/3] place-items-center overflow-hidden bg-linear-160 from-tint to-tint-2"
       >
-        <PropertyArt type={shown.property_type} className="w-[42%]" />
+        <PropertyPhoto property={shown} artClassName="w-[42%]" />
         <div className="absolute top-3.5 left-3.5 flex flex-wrap gap-1.5 pr-14">
           <ListingTypeBadge type={shown.listing_type} />
           {change && <LiveBadge text={change} />}
@@ -46,9 +46,7 @@ function PropertyCard({
             {shown.title}
           </Link>
         </Heading>
-        <p className="mt-1.5 text-sm text-muted">
-          {shown.address.suburb}, {shown.address.state}
-        </p>
+        <p className="mt-1.5 text-sm text-muted">{shown.suburb_or_city}</p>
         <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
           <p className="flex gap-x-1.5">
             <span>{propertyTypeLabel[shown.property_type]}</span>

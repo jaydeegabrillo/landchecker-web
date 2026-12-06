@@ -1,7 +1,9 @@
 import { fireEvent, screen, within } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
-import { addToWatchlist } from './api'
+import { describe, expect, it } from 'vitest'
+import { seedWatchlist } from './test/fakeBackend'
+import { mockApi } from './test/mockApi'
 import { renderAt } from './test/renderApp'
+import { logInAsJane } from './test/session'
 
 describe('shared header', () => {
   it.each(['/', '/properties', '/watchlist', '/login', '/register', '/nope'])(
@@ -23,13 +25,19 @@ describe('shared header', () => {
         'href',
         '/',
       )
-      expect(screen.getByRole('contentinfo')).toHaveTextContent(
-        'Sample data preview',
+      expect(screen.getByRole('contentinfo')).not.toHaveTextContent(
+        'Sample data',
       )
     },
   )
+  it('shows no saved count to a logged-out visitor', () => {
+    renderAt('/')
+    const link = screen.getByRole('link', { name: /^Watchlist/ })
+    expect(link).toHaveTextContent(/^Watchlist$/)
+  })
   it('shows how many properties are saved', async () => {
-    await addToWatchlist(3)
+    logInAsJane()
+    seedWatchlist(3)
     renderAt('/')
     const link = screen.getByRole('link', { name: /^Watchlist/ })
     expect(await within(link).findByText('1')).toBeInTheDocument()
@@ -172,9 +180,12 @@ describe('routes', () => {
       expect(screen.getByText('404')).toHaveClass('text-brand-text')
     },
   )
-  it('makes no network request when it renders', () => {
-    const fetchSpy = vi.spyOn(globalThis, 'fetch')
+  it('makes no account request for a visitor', () => {
+    const { calls } = mockApi({})
     renderAt('/')
-    expect(fetchSpy).not.toHaveBeenCalled()
+    const accountCalls = calls.filter((c) =>
+      ['/users', '/login', '/logout'].some((p) => c.path.startsWith(p)),
+    )
+    expect(accountCalls).toEqual([])
   })
 })

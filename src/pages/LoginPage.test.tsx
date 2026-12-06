@@ -103,14 +103,16 @@ describe('LoginPage form', () => {
 
   it('returns to the page that sent the person to log in', async () => {
     mockApi({ 'POST /login': loginReply() })
-    renderAt('/watchlist')
+    renderAt('/properties')
     fireEvent.click(screen.getByRole('link', { name: 'Log in' }))
     fill('Email', 'jane@example.com')
     fill('Password', 'secret123')
     submit()
     await screen.findByRole('link', { name: /^Account/ })
     await waitFor(() =>
-      expect(screen.getByTestId('location')).toHaveTextContent(/^\/watchlist$/),
+      expect(screen.getByTestId('location')).toHaveTextContent(
+        /^\/properties$/,
+      ),
     )
   })
 

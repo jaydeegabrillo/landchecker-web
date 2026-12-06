@@ -55,9 +55,11 @@ function SiteHeader() {
                 <span className="sr-only min-[440px]:not-sr-only">
                   Watchlist
                 </span>
-                <span className="inline-block min-w-5 rounded-full bg-brand-text px-1.5 text-center text-xs leading-5 font-bold text-white">
-                  {count}
-                </span>
+                {user && (
+                  <span className="inline-block min-w-5 rounded-full bg-brand-text px-1.5 text-center text-xs leading-5 font-bold text-white">
+                    {count}
+                  </span>
+                )}
               </NavLink>
             </li>
             <li>
